@@ -216,7 +216,6 @@ async function connect(){
     $('connect').textContent='Connect hub ↗';
     $('connect').disabled=false;
     $('disconnect').disabled=true;
-    if(device?.gatt?.connected) device.gatt.disconnect();
     rx=null;tx=null;server=null;
   }
 }
