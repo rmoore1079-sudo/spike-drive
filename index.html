@@ -153,6 +153,7 @@ function handleHubData(bytes){
   log('Received '+bytes.length+' bytes from hub');
 }
 async function connect(){
+  let stage='starting';
   if(!window.isSecureContext){
     log('This page is not in a secure context. Open it from an HTTPS website (or localhost) to use Bluetooth.');
     return;
@@ -165,6 +166,7 @@ async function connect(){
     $('connect').disabled=true;
     $('connect').textContent='Choose hub…';
     log('Opening Chrome Bluetooth picker…');
+    stage='Opening Bluetooth picker';
     device=await navigator.bluetooth.requestDevice({
       // Some ChromeOS / hub firmware combinations do not expose the service
       // UUID consistently in the advertisement. Let the user choose the hub
@@ -186,8 +188,11 @@ async function connect(){
       log('Bluetooth link disconnected');
     });
     $('connect').textContent='Connecting…';
+    stage='Connecting to Firefly';
     server=await device.gatt.connect();
+    stage='Finding SPIKE service';
     const service=await server.getPrimaryService(SERVICE);
+    stage='Starting Bluetooth notifications';
     rx=await service.getCharacteristic(RX);
     tx=await service.getCharacteristic(TX);
     await tx.startNotifications();
@@ -203,7 +208,7 @@ async function connect(){
     log('Bluetooth connection is established. Motor and sensor commands need a compatible SPIKE protocol implementation.');
   }catch(e){
     const msg=e?.message||String(e);
-    log('Connection failed: '+msg);
+    log('Connection failed at '+stage+': '+msg);
     if(e?.name==='NotFoundError') log('No device selected or no device was found. Wake the hub and make its Bluetooth button flash blue, then try again.');
     if(e?.name==='SecurityError') log('Bluetooth permission blocked. Check Chrome site permissions and use HTTPS.');
     if(e?.name==='NotSupportedError') log('The selected device does not expose the SPIKE Prime BLE service. Select the LEGO SPIKE Prime hub, not another Bluetooth device.');
