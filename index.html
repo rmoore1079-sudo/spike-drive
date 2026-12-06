@@ -199,11 +199,12 @@ async function connect(){
     tx.addEventListener('characteristicvaluechanged',e=>{
       const view=e.target.value;
       handleHubData(new Uint8Array(view.buffer,view.byteOffset,view.byteLength));
-      await rx.writeValueWithoutResponse(
+log('LEGO InfoRequest sent');
+    });
+    await rx.writeValueWithoutResponse(
   new Uint8Array([0x00, 0x00, 0x02])
 );
 log('LEGO InfoRequest sent');
-    });
     $('deviceName').textContent=device.name||'SPIKE Prime Hub';
     status('BLE connected',true);
     $('connect').textContent='Connected ✓';
