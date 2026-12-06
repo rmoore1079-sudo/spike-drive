@@ -201,9 +201,10 @@ async function connect(){
       handleHubData(new Uint8Array(view.buffer,view.byteOffset,view.byteLength));
 log('LEGO InfoRequest sent');
     });
-    await rx.writeValueWithoutResponse(
+    rx.writeValueWithoutResponse(
   new Uint8Array([0x00, 0x00, 0x02])
-);
+).then(() => log('LEGO InfoRequest sent'))
+ .catch(err => log('InfoRequest error: ' + err.message));
 log('LEGO InfoRequest sent');
     $('deviceName').textContent=device.name||'SPIKE Prime Hub';
     status('BLE connected',true);
