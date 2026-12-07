@@ -190,7 +190,7 @@ function handleTunnel(raw){
   if(!line)continue;
   try{
    const obj=JSON.parse(line);
-   if(obj.event==='capability'){controllerReady=true;lastDrive=null;lastSteer=null;log('Hub controller is ready. Motors and sensor can now be tested.');status('Controller ready',true);$('distanceState').textContent='Starting sensor…';sendCommand({cmd:'sensor.subscribe',port:'F',type:'distance',interval:200,mode:'interval'});drive();}
+   if(obj.type==='capability'||obj.event==='capability'){controllerReady=true;lastDrive=null;lastSteer=null;log('Hub controller is ready. Motors and sensor can now be tested.');status('Controller ready',true);$('distanceState').textContent='Starting sensor…';sendCommand({cmd:'sensor.subscribe',port:'F',type:'distance',interval:200,mode:'interval'});drive();}
    else if(obj.event==='sensor'&&obj.port==='F'&&obj.type==='distance'){
     const mm=Number(obj.value);if(Number.isFinite(mm)&&mm>=0)showDistance(mm/10);
    }else if(obj.event==='error')log('Hub error '+obj.code+': '+obj.message);
