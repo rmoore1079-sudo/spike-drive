@@ -667,6 +667,9 @@ def _handle_motor(cmd, obj, req_id):
             if mode == 'power':
                 # raw_speed is -100..+100 percent duty cycle
                 power_pct = max(-100, min(100, raw_speed))
+                # Port B is physically mounted in the opposite orientation.
+                if port_id == 'B':
+                    power_pct = -power_pct
                 attempts = [
                     # SPIKE Prime 3.x exposes direct PWM control as set_duty_cycle.
                     lambda: motor.set_duty_cycle(p, power_pct * 100),
