@@ -57,14 +57,14 @@ body[data-theme="light"] .liveflag{border-color:#c4d8b6;color:#477d0b}body[data-
 <div class="key" data-key="a"><strong>A</strong><small>LEFT</small></div><div class="key stopkey" data-key=" "><strong>SPACE</strong><small>EMERGENCY STOP</small></div><div class="key" data-key="d"><strong>D</strong><small>RIGHT</small></div>
 <div class="key blank"></div><div class="key" data-key="s"><strong>S</strong><small>REVERSE</small></div><div class="key blank"></div></div><div class="keylist"><span class="kbd">W</span><span class="kbd">A</span><span class="kbd">S</span><span class="kbd">D</span><span class="hint">Hold to move · release to stop</span></div></div>
 <div class="speedbox"><div class="eyebrow">THROTTLE OUTPUT</div><div class="speednum"><span id="speedVal">45</span><span> %</span></div><input class="range" type="range" id="speed" min="10" max="100" value="45" step="5"><div class="hint">Adjust motor power</div><div style="height:28px"></div><div class="hint">ACTIVE DRIVE STATE</div><div id="direction" style="font-size:19px;font-weight:950;margin-top:7px">IDLE</div></div></div></div>
-<div class="panel"><div class="panelhead"><h2>02 / Morse transmitter</h2><span class="tag">AUDIO SIGNAL</span></div><div class="hint">Type a message and transmit it as short and long audio beeps from your Chromebook.</div><div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap"><input id="messageInput" type="text" maxlength="240" placeholder="Enter transmission…" style="flex:1"><button class="btn" id="speakButton" type="button">▶ TRANSMIT</button><button class="btn secondary" id="stopMorseButton" type="button">STOP</button></div><div class="hint" style="margin-top:12px">ENCODED MORSE</div><div id="morseOutput">Your Morse code will appear here.</div><div class="hint" style="margin-top:8px">Dot = short beep · Dash = long beep · Space = word pause</div></div>
+<div class="panel"><div class="panelhead"><h2>02 / Morse transmitter</h2><span class="tag">AUDIO SIGNAL</span></div><div class="hint">Type a message and transmit short and long beeps through the Firefly hub speaker.</div><div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap"><input id="messageInput" type="text" maxlength="240" placeholder="Enter transmission…" style="flex:1"><button class="btn" id="speakButton" type="button">▶ TRANSMIT</button><button class="btn secondary" id="stopMorseButton" type="button">STOP</button></div><div class="hint" style="margin-top:12px">ENCODED MORSE</div><div id="morseOutput">Your Morse code will appear here.</div><div class="hint" style="margin-top:8px">Dot = short beep · Dash = long beep · Space = word pause</div></div>
 </div><div class="rightstack">
 <div class="panel"><div class="panelhead"><h2>03 / Hub link</h2><span class="tag">BLUETOOTH</span></div><div class="statrow"><div class="stat"><label>Device</label><strong id="deviceName">—</strong></div><div class="stat"><label>Connection</label><strong id="linkState">Offline</strong></div></div><div class="hint" style="margin-top:13px">Power on Firefly and pair through the Chrome Bluetooth picker.</div></div>
 <div class="panel"><div class="panelhead"><h2>04 / Motor map</h2><span class="tag">PORT ASSIGNMENTS</span></div><div class="statrow"><div class="stat"><label>Traction</label><strong>PORT B · W / S</strong></div><div class="stat"><label>Steering</label><strong>PORT D · A / D</strong></div></div><div class="hint" style="margin-top:12px">Space key applies brake to both motors.</div></div>
 <div class="panel"><div class="panelhead"><h2>05 / Range finder</h2><span class="tag">SENSOR F</span></div><div style="display:flex;align-items:baseline;gap:9px;margin:4px 0 12px"><strong id="distanceValue">—</strong><span style="color:var(--muted);font-size:13px">cm</span><span id="distanceState" class="hint" style="margin-left:auto">Waiting for sensor</span></div><div style="height:8px;border-radius:99px;background:#293a30;overflow:hidden"><div id="distanceBar" style="height:100%;width:0%;border-radius:99px;background:linear-gradient(90deg,#7cba24,#c8ff5c);transition:width .15s"></div></div><div class="hint" style="margin-top:11px">Live distance reading · Port F</div></div>
 <div class="panel"><div class="panelhead"><h2>06 / Camera view</h2><span class="tag">LIVE VIDEO</span></div><video id="cameraVideo" autoplay playsinline muted></video><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:12px"><button class="btn" id="cameraToggle" type="button">▶ START CAMERA</button><span class="hint" id="cameraStatus">Camera is off</span></div><div class="hint" style="margin-top:9px">Uses your Chromebook’s camera. Allow camera access when Chrome asks.</div></div><div class="panel"><div class="panelhead"><h2>07 / System events</h2><span class="tag">CONSOLE</span></div><div class="log" id="log">Ready. Connect your hub to begin.</div></div>
 </div></section>
-<div class="notice"><b>Connection:</b> Use Chrome on Chromebook with Bluetooth enabled. The hub's Bluetooth light should flash blue while waiting to connect. Close the SPIKE app on other devices if the hub is already connected. <b>Morse:</b> Audio plays through your Chromebook speaker, not the hub speaker.</div><div class="foot">SPIKE PRIME · PORT B DRIVE · PORT D STEERING · PORT F DISTANCE · SPACE STOP ALL</div></main>
+<div class="notice"><b>Connection:</b> Use Chrome on Chromebook with Bluetooth enabled. The hub's Bluetooth light should flash blue while waiting to connect. Close the SPIKE app on other devices if the hub is already connected. <b>Morse:</b> Morse audio is generated by the Firefly hub speaker. Connect the hub before transmitting.</div><div class="foot">SPIKE PRIME · PORT B DRIVE · PORT D STEERING · PORT F DISTANCE · SPACE STOP ALL</div></main>
 <script>
 
 const SERVICE='0000fd02-0000-1000-8000-00805f9b34fb';
@@ -344,47 +344,24 @@ const MORSE={
  '(':'-.--.',')':'-.--.-','&':'.-... ',':':'---...',';':'-.-.-.','=':'-...-',
  '+':'.-.-.','-':'-....-','_':'..--.-','"':'.-..-.', '$':'...-..-','@':'.--.-.'
 };
-let morseContext=null,morseOscillator=null;
 function encodeMorse(value){
  return value.toUpperCase().split('').map(ch=>ch===' '?' / ':(MORSE[ch]||'')).filter(Boolean).join(' ');
 }
-function stopMorse(){
- if(morseOscillator){try{morseOscillator.stop();}catch(e){}morseOscillator=null;}
- if(morseContext){morseContext.close().catch(()=>{});morseContext=null;}
- $('speakButton').disabled=false;
-}
-async function playMorse(){
+function playMorse(){
  const value=$('messageInput').value.trim();
  if(!value){log('Type a message first.');return;}
  const code=encodeMorse(value);
  if(!code){log('No supported letters or numbers found.');return;}
  $('morseOutput').textContent=code;
- stopMorse();
- const AudioCtx=window.AudioContext||window.webkitAudioContext;
- if(!AudioCtx){log('Audio playback is not supported in this browser.');return;}
- try{
-  morseContext=new AudioCtx();await morseContext.resume();
-  const ctx=morseContext,osc=ctx.createOscillator(),gain=ctx.createGain();
-  morseOscillator=osc;osc.type='sine';osc.frequency.value=650;gain.gain.value=0;
-  osc.connect(gain);gain.connect(ctx.destination);
-  const unit=0.12;let t=ctx.currentTime+0.08;
-  for(let i=0;i<value.length;i++){
-   const ch=value[i].toUpperCase();
-   if(ch===' '){t+=5*unit;continue;}
-   const pattern=MORSE[ch];if(!pattern)continue;
-   for(let j=0;j<pattern.length;j++){
-    const duration=pattern[j]==='.'?unit:3*unit;
-    gain.gain.setValueAtTime(0.0001,t);
-    gain.gain.setValueAtTime(0.18,t+0.005);
-    gain.gain.setValueAtTime(0.0001,t+duration);
-    t+=duration+unit;
-   }
-   t+=2*unit;
-  }
-  osc.start();osc.stop(t+0.05);$('speakButton').disabled=true;
-  log('Playing Morse code for: '+value);
-  osc.onended=()=>{if(morseOscillator===osc){morseOscillator=null;ctx.close().catch(()=>{});morseContext=null;$('speakButton').disabled=false;log('Morse playback finished.');}};
- }catch(e){stopMorse();log('Morse audio error: '+e.message);}
+ if(!controllerReady){log('Connect Firefly first. Hub speaker is unavailable until the controller is ready.');return;}
+ $('speakButton').disabled=true;
+ sendCommand({cmd:'sound.morse',code:code,freq:650,unit:120});
+ log('Sending Morse code to Firefly speaker: '+value);
+ setTimeout(()=>{$('speakButton').disabled=false;},Math.min(60000,Math.max(1500,code.length*500)));
+}
+function stopMorse(){
+ if(controllerReady)sendCommand({cmd:'sound.stop'});
+ $('speakButton').disabled=false;
 }
 $('speakButton').addEventListener('click',playMorse);
 $('stopMorseButton').addEventListener('click',()=>{stopMorse();log('Morse playback stopped.');});
