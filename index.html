@@ -5,268 +5,109 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>SPIKE Drive — Firefly Control Deck</title>
 <style>
-:root{color-scheme:dark;--bg:#080d18;--panel:#111b2c;--panel2:#17243a;--line:#283954;--muted:#9aaac2;--ink:#f3f7ff;--cyan:#61e4e8;--blue:#7194ff;--green:#b7f36b;--red:#ff7385}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 12% -8%,#1b4260 0,transparent 38%),radial-gradient(ellipse at 95% 12%,#202b59 0,transparent 30%),var(--bg);color:var(--ink);font:15px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif}
-main{max-width:1120px;margin:auto;padding:26px 18px 42px}.top{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:22px}.brand{display:flex;align-items:center;gap:13px}.logo{width:48px;height:48px;border-radius:16px;display:grid;place-items:center;background:linear-gradient(135deg,var(--cyan),var(--blue));color:#081321;font-size:25px;font-weight:1000;box-shadow:0 8px 28px #61e4e833}.eyebrow{font-size:10px;letter-spacing:2px;color:var(--cyan);font-weight:800}.brand h1{font-size:22px;letter-spacing:-.6px;margin:0}.sub{color:var(--muted);font-size:12px}.topright{display:flex;gap:9px;align-items:center;flex-wrap:wrap}.pill{border:1px solid var(--line);background:#111b2cbb;border-radius:99px;padding:9px 13px;color:var(--muted);font-size:12px;display:flex;align-items:center;gap:8px}.dot{width:8px;height:8px;border-radius:50%;background:#74839a}.dot.on{background:var(--green);box-shadow:0 0 12px #b7f36b88}.btn{border:0;border-radius:12px;padding:11px 16px;background:linear-gradient(135deg,var(--cyan),#83b9ff);color:#071321;font-weight:850;cursor:pointer;box-shadow:0 7px 22px #61e4e822}.btn:disabled{opacity:.45;cursor:not-allowed}.btn.secondary{background:#202f49;color:var(--ink);border:1px solid var(--line);box-shadow:none}.grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(285px,.85fr);gap:16px}.panel{background:linear-gradient(145deg,#152238f2,#0f1929f2);border:1px solid var(--line);border-radius:22px;padding:20px;box-shadow:0 18px 50px #0003}.panelhead{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px}.panel h2{font-size:14px;margin:0;letter-spacing:.2px}.tag{font-size:10px;color:var(--cyan);border:1px solid #61e4e844;background:#61e4e80d;padding:5px 8px;border-radius:99px;letter-spacing:1px;font-weight:800}.drive{min-height:400px}.drivebody{display:grid;grid-template-columns:1fr minmax(155px,.75fr);gap:16px;align-items:center}.pad{width:min(100%,310px);margin:auto;display:grid;grid-template-columns:repeat(3,1fr);gap:9px;aspect-ratio:1}.key{border:1px solid #334764;background:linear-gradient(145deg,#243651,#17253a);border-radius:18px;color:#eaf3ff;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:70px;box-shadow:inset 0 1px #ffffff0d,0 8px 18px #0003;user-select:none}.key strong{font-size:23px;line-height:1.1}.key small{font-size:9px;color:#a8bad4;letter-spacing:1px;margin-top:5px}.key.active{background:linear-gradient(145deg,#236b79,#3157a3);border-color:var(--cyan);box-shadow:0 0 22px #61e4e844,inset 0 1px #ffffff33;transform:translateY(1px)}.key.blank{visibility:hidden}.stopkey{background:linear-gradient(145deg,#51283b,#2b1b2b);border-color:#754055}.stopkey strong{font-size:15px;color:#ffb0bb}.speedbox{background:#0b1422;border:1px solid var(--line);border-radius:17px;padding:16px}.speednum{font-size:38px;font-weight:900;letter-spacing:-2px}.speednum span{font-size:14px;color:var(--muted);letter-spacing:0}.range{width:100%;accent-color:var(--cyan);margin:14px 0}.hint{font-size:11px;color:var(--muted)}.keylist{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}.kbd{font-size:11px;padding:4px 7px;border-radius:6px;background:#26364f;border:1px solid #3a4c69;color:#eaf3ff;font-weight:800}.rightcol{display:grid;gap:16px;align-content:start}.statrow{display:grid;grid-template-columns:1fr 1fr;gap:9px}.stat{padding:12px;border-radius:14px;background:#0b1422;border:1px solid var(--line)}.stat label{display:block;color:var(--muted);font-size:10px;text-transform:uppercase;letter-spacing:1px}.stat strong{font-size:17px;display:block;margin-top:4px}.fields{display:grid;grid-template-columns:1fr 1fr;gap:10px}.field label{display:block;font-size:11px;color:var(--muted);margin-bottom:6px}.field select{width:100%;padding:10px;background:#0b1422;border:1px solid var(--line);color:var(--ink);border-radius:10px}.log{height:92px;overflow:auto;background:#080f1b;border:1px solid var(--line);border-radius:12px;padding:10px;font:11px/1.6 ui-monospace,monospace;color:#a9bdd6}.notice{margin-top:16px;padding:13px 15px;border:1px solid #78633c;background:#30271877;border-radius:14px;color:#e8d7b4;font-size:12px}.notice b{color:#ffe2a0}.foot{margin-top:16px;color:#8293ad;font-size:10px;text-align:center}.hidden{display:none}
-@media(max-width:780px){.grid{grid-template-columns:1fr}.drivebody{grid-template-columns:1fr}.pad{width:min(100%,280px)}.drive{min-height:unset}}
-
-/* refreshed control-deck styling */
-body{background:radial-gradient(ellipse at 0% 0%,#17465a 0,transparent 42%),radial-gradient(ellipse at 100% 5%,#30306a 0,transparent 34%),#070b14}
-.panel{background:linear-gradient(145deg,#182943f5,#0c1525f5);border-color:#304967;box-shadow:0 20px 60px #0005}
-.logo{border-radius:14px;transform:rotate(-4deg)}
-.btn{transition:transform .15s,filter .15s}.btn:hover{filter:brightness(1.12);transform:translateY(-1px)}
-.key{touch-action:none}
-
-/* Neon sci-fi dashboard visual refresh */
-:root{--cyan:#55f0f2;--blue:#668dff;--panel:#101d31;--line:#294766}
-body{background:
- radial-gradient(ellipse at 14% 2%,#0c6b78aa 0,transparent 34%),
- radial-gradient(ellipse at 92% 9%,#3c43a5aa 0,transparent 31%),
- linear-gradient(145deg,#050914,#0a1221 55%,#080d18);background-attachment:fixed}
-main{max-width:1240px;padding-top:32px}
-.top{padding:15px 18px;border:1px solid #34516e;border-radius:22px;background:linear-gradient(110deg,#10253acc,#10172ccc);box-shadow:0 16px 50px #0006,inset 0 1px #ffffff0c}
-.logo{width:54px;height:54px;border:1px solid #b8ffff66;box-shadow:0 0 26px #55f0f255,0 8px 28px #0006}
-.brand h1{font-size:26px;letter-spacing:-1px}
-.eyebrow{color:#75f8f5;letter-spacing:2.5px}
-.panel{position:relative;overflow:hidden;border:1px solid #355477;border-radius:23px;background:linear-gradient(145deg,#172b45f5,#0b1526f7);box-shadow:0 20px 55px #0006,inset 0 1px #ffffff0c}
-.panel:before{content:"";position:absolute;inset:0 18% auto 18%;height:1px;background:linear-gradient(90deg,transparent,#70f8f4aa,transparent)}
-.panelhead{position:relative}
-.panel h2{font-size:14px;text-transform:uppercase;letter-spacing:1.15px}
-.tag{color:#80fbf7;border-color:#55f0f266;background:#55f0f20d;box-shadow:0 0 16px #55f0f211}
-.pill{background:#0a1728dd;border-color:#34506e}
-.btn{background:linear-gradient(120deg,#55f0f2,#7598ff);box-shadow:0 0 22px #55f0f233,0 7px 20px #0004}
-.btn.secondary{background:linear-gradient(145deg,#1d304b,#142238);border-color:#385573}
-.drive{min-height:430px}
-.key{border-color:#3a5879;background:linear-gradient(145deg,#263f60,#14263e);box-shadow:inset 0 1px #ffffff17,0 10px 24px #0005;transition:all .14s ease}
-.key strong{font-size:25px;text-shadow:0 0 15px #8ff}
-.key small{letter-spacing:1.3px}
-.key.active{background:linear-gradient(145deg,#087f8c,#345fbd);border-color:#8affff;box-shadow:0 0 30px #55f0f277,inset 0 1px #ffffff55}
-.stopkey{background:linear-gradient(145deg,#632e49,#2c1a31);border-color:#874d69}
-.speedbox,.stat,.log,#morseOutput{background:linear-gradient(145deg,#081322,#101e32);border-color:#2b4664}
-.speednum{color:#f5fdff;text-shadow:0 0 20px #55f0f255}
-.stat strong{color:#eafcff}
-.notice{border-color:#806d45;background:linear-gradient(110deg,#332b1b99,#1b1c2499);box-shadow:inset 0 1px #fff1}
-.foot{letter-spacing:.3px}
-@media(max-width:780px){main{padding:14px 12px 28px}.top{padding:13px}.brand h1{font-size:23px}}
-
-
-/* Major visual overhaul: cinematic robot command center */
-:root{--cyan:#5ffcff;--blue:#718bff;--ink:#f5f9ff;--muted:#a7b8d1;--line:#263f60}
-body{min-height:100vh;background:#050914;background-image:radial-gradient(ellipse at 8% 9%,#00b8c955 0,transparent 30%),radial-gradient(ellipse at 92% 18%,#594fff55 0,transparent 31%),linear-gradient(130deg,#050914 0%,#0b1426 48%,#080c19 100%);background-attachment:fixed}
-main{max-width:1320px;padding:24px 24px 50px}
-.top{margin-bottom:18px;padding:15px 20px;border:1px solid #345779;border-radius:20px;background:#0a1629dd;backdrop-filter:blur(16px);box-shadow:0 14px 45px #0007}
-.brand h1{font-size:25px;font-weight:900;letter-spacing:-1px}
-.logo{width:56px;height:56px;border-radius:17px;background:linear-gradient(145deg,#5ffff8,#6383ff);box-shadow:0 0 34px #27e7ed88,0 8px 24px #0008}
-.hero-banner{position:relative;display:flex;align-items:center;justify-content:space-between;min-height:235px;margin:0 0 18px;padding:30px 42px;overflow:hidden;border:1px solid #3d6489;border-radius:27px;background:linear-gradient(105deg,#10243beF 0%,#111c37eF 52%,#20245beF 100%);box-shadow:0 25px 65px #0008,inset 0 1px #ffffff20}
-.hero-banner:before{content:"";position:absolute;width:480px;height:480px;right:6%;top:-330px;border-radius:50%;background:#36e5e522;filter:blur(12px)}
-.hero-copy{position:relative;z-index:2;max-width:650px}
-.hero-kicker{display:flex;align-items:center;gap:9px;color:#70fbf6;font-size:10px;font-weight:900;letter-spacing:2px}
-.live-pulse{width:8px;height:8px;border-radius:50%;background:#76ffb6;box-shadow:0 0 15px #76ffb6}
-.hero-title{margin-top:10px;font-size:clamp(34px,5vw,62px);line-height:1;font-weight:1000;letter-spacing:-2.5px;color:#f5fbff}
-.hero-title span{color:#62f5f2;text-shadow:0 0 28px #3de5e688}
-.hero-copy p{max-width:510px;margin:12px 0 18px;color:#b4c6df;font-size:14px}
-.hero-chips{display:flex;gap:8px;flex-wrap:wrap}
-.hero-chips span{padding:7px 10px;border:1px solid #4b698a;border-radius:8px;background:#07132699;color:#b8e9f4;font-size:9px;font-weight:900;letter-spacing:1.2px}
-.hero-art{position:relative;z-index:1;width:205px;height:180px;flex:0 0 205px;display:grid;place-items:center}
-.orbit{position:absolute;border:1px solid #68f5f477;border-radius:50%;transform:rotate(-28deg)}
-.orbit-one{width:170px;height:112px;box-shadow:0 0 24px #44f4f333}
-.orbit-two{width:128px;height:176px;transform:rotate(48deg);border-color:#8295ff88}
-.core{width:76px;height:76px;display:grid;place-items:center;border-radius:24px;background:linear-gradient(145deg,#5cf9f2,#6687ff);color:#061327;font-size:42px;box-shadow:0 0 42px #55f0f299,0 15px 35px #0007;transform:rotate(-8deg)}
-.hero-caption{position:absolute;right:-8px;bottom:-2px;color:#9db4d1;font-size:8px;letter-spacing:2px;text-align:right;line-height:1.7}
-.hero-caption b{color:#e8f9ff;font-size:10px}
-.grid{grid-template-columns:minmax(0,1.4fr) minmax(310px,.8fr);gap:18px}
-.panel{border:1px solid #355578;border-radius:23px;background:linear-gradient(145deg,#142944f5,#0a1426f7);box-shadow:0 18px 50px #0007,inset 0 1px #ffffff13;padding:22px}
-.panel:before{content:"";position:absolute;inset:0 15% auto;height:1px;background:linear-gradient(90deg,transparent,#72f7f4aa,transparent)}
-.panelhead{padding-bottom:12px;border-bottom:1px solid #ffffff12;margin-bottom:18px}
-.panel h2{font-size:13px;text-transform:uppercase;letter-spacing:1.4px}
-.tag{padding:6px 10px;border-radius:7px;color:#7dfbf7;border-color:#54e8ed77;background:#31d9e510}
-.key{border-radius:21px;border:1px solid #43648a;background:linear-gradient(145deg,#2a4569,#12243d);box-shadow:inset 0 1px #ffffff24,0 12px 25px #0007;transition:transform .16s,box-shadow .16s,background .16s}
-.key strong{font-size:29px;text-shadow:0 0 18px #a7ffff99}
-.key small{font-size:10px;color:#c3d8ef;letter-spacing:1.5px}
-.key.active{background:linear-gradient(145deg,#00aeb4,#385fe0);border-color:#a5ffff;box-shadow:0 0 36px #3ceef0aa,inset 0 1px #ffffff88;transform:scale(.97)}
-.stopkey{background:linear-gradient(145deg,#743a5b,#301b37);border-color:#9b5577}
-.speedbox,.stat,.log,#morseOutput{background:linear-gradient(145deg,#071323,#10233b);border-color:#355477}
-.speedbox{border-radius:20px;padding:20px}
-.speednum{font-size:48px;color:#f7ffff;text-shadow:0 0 24px #4cf4f455}
-.stat{border-radius:17px;padding:15px}
-.stat strong{font-size:19px;color:#efffff}
-.btn{border-radius:12px;background:linear-gradient(115deg,#5bf5ef,#8095ff);box-shadow:0 0 25px #54e9ed44,0 8px 22px #0005}
-.btn.secondary{background:linear-gradient(145deg,#1b3454,#10223a);border:1px solid #456384}
-.btn:hover{filter:brightness(1.15);transform:translateY(-2px)}
-.notice{border-radius:17px;background:linear-gradient(110deg,#332b1b99,#1a213099);border-color:#87734b}
-@media(max-width:780px){main{padding:12px 12px 30px}.hero-banner{min-height:unset;padding:24px 20px}.hero-art{width:100px;height:110px;flex-basis:100px;opacity:.8}.orbit-one{width:95px;height:65px}.orbit-two{width:75px;height:105px}.core{width:52px;height:52px;border-radius:16px;font-size:29px}.hero-caption{display:none}.grid{grid-template-columns:1fr}.top{padding:12px}.brand h1{font-size:22px}}
-
-
-/* Complete dashboard layout: control station + live systems grid */
-:root{--cyan:#61f4f2;--blue:#8198ff;--muted:#9eb2ce;--line:#2d4a6c}
-body{background-color:#050914;background-image:radial-gradient(ellipse at 12% 0%,#075b6b88 0,transparent 32%),radial-gradient(ellipse at 90% 12%,#3d3b8c66 0,transparent 34%),linear-gradient(135deg,#050914,#0a1425 55%,#060a15);background-attachment:fixed}
-main{max-width:1450px;padding:22px 26px 42px}
-.top{position:relative;margin-bottom:16px;padding:13px 19px;border:1px solid #294d70;border-radius:18px;background:linear-gradient(100deg,#0d2036ee,#0a1426ee);box-shadow:0 14px 36px #0006}
-.brand h1{font-size:24px;font-weight:900;letter-spacing:-.8px}
-.sub{letter-spacing:.2px}
-.hero-banner{min-height:190px;margin-bottom:16px;padding:24px 34px;border-radius:22px;background:linear-gradient(105deg,#10283e 0%,#111d39 58%,#25265a 100%);border:1px solid #3a6488;box-shadow:0 20px 48px #0006,inset 0 1px #ffffff16}
-.hero-title{font-size:clamp(34px,4.5vw,54px)}
-.hero-copy p{margin:9px 0 14px}
-.hero-art{height:150px}
-.grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));grid-auto-flow:row;gap:15px;align-items:stretch}
-.grid>.drive{grid-column:span 7;grid-row:span 2;min-height:100%;display:flex;flex-direction:column}
-.rightcol{display:contents}
-.rightcol>.panel{min-width:0}
-.rightcol>.panel:nth-child(1){grid-column:span 5}
-.rightcol>.panel:nth-child(2){grid-column:span 5}
-.rightcol>.panel:nth-child(3){grid-column:span 5}
-.rightcol>.panel:nth-child(4){grid-column:span 7}
-.rightcol>.panel:nth-child(5){grid-column:1/-1}
-.panel{padding:19px 20px;border-radius:19px;border:1px solid #2b4a6b;background:linear-gradient(145deg,#12253cf2,#0a1424f7);box-shadow:0 13px 35px #0005,inset 0 1px #ffffff12}
-.panel:before{inset:0 22% auto;height:1px}
-.panelhead{margin-bottom:13px;padding-bottom:10px;border-bottom:1px solid #ffffff10}
-.panel h2{font-size:12px;letter-spacing:1.5px}
-.tag{font-size:9px;letter-spacing:1.3px}
-.drivebody{grid-template-columns:minmax(220px,1.05fr) minmax(170px,.8fr);gap:22px;flex:1}
-.pad{width:min(100%,340px);gap:11px}
-.key{min-height:84px;border-radius:19px;background:linear-gradient(145deg,#29496d,#12263f);border-color:#3a628a}
-.key strong{font-size:30px}
-.key small{font-size:10px}
-.speedbox{align-self:center;border-radius:18px;padding:20px}
-.speednum{font-size:54px}
-.keylist{align-items:center}
-.statrow{gap:8px}
-.stat{padding:11px;border-radius:13px}
-.stat label{font-size:9px;letter-spacing:1.3px}
-.stat strong{font-size:15px}
-.rightcol>.panel:nth-child(3) #distanceValue{font-size:48px!important}
-.rightcol>.panel:nth-child(4) input{min-width:0}
-.rightcol>.panel:nth-child(4) #messageInput{min-height:43px}
-.rightcol>.panel:nth-child(5) .log{height:76px}
-.notice{margin-top:15px;padding:12px 16px;border-radius:14px}
-.foot{margin-top:12px}
-@media(max-width:1000px){
- main{padding:15px 15px 30px}
- .grid{grid-template-columns:repeat(6,minmax(0,1fr))}
- .grid>.drive{grid-column:1/-1;grid-row:auto;min-height:0}
- .rightcol>.panel:nth-child(1),.rightcol>.panel:nth-child(2){grid-column:span 3}
- .rightcol>.panel:nth-child(3){grid-column:span 3}
- .rightcol>.panel:nth-child(4){grid-column:span 3}
- .rightcol>.panel:nth-child(5){grid-column:1/-1}
-}
-@media(max-width:650px){
- main{padding:10px 10px 24px}
- .top{padding:12px;border-radius:15px}
- .topright{width:100%}
- .hero-banner{padding:20px 17px;min-height:150px}
- .hero-title{font-size:34px;letter-spacing:-1.5px}
- .hero-art{width:90px;flex-basis:90px;height:100px}
- .hero-copy p{font-size:12px;max-width:330px}
- .hero-chips span{font-size:8px;padding:5px 7px}
- .grid{grid-template-columns:minmax(0,1fr);gap:12px}
- .grid>.drive,.rightcol>.panel:nth-child(n){grid-column:1/-1;grid-row:auto}
- .drivebody{grid-template-columns:1fr}
- .pad{width:min(100%,300px)}
- .key{min-height:75px}
- .speedbox{width:100%}
- .panel{padding:16px}
-}
-
-
-/* Actual panel layout: every panel is a direct grid item */
-.grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:16px;align-items:stretch}
-.grid>.drive{grid-column:span 7;grid-row:span 2;min-height:100%;display:flex;flex-direction:column}
-.grid>.panel:nth-child(2),.grid>.panel:nth-child(3),.grid>.panel:nth-child(4){grid-column:span 5;min-width:0}
-.grid>.panel:nth-child(5){grid-column:span 7;min-width:0}
-.grid>.panel:nth-child(6){grid-column:1/-1;min-width:0}
-.grid>.drive .drivebody{flex:1}
-.grid>.panel:nth-child(6) .log{height:110px}
-@media(max-width:1000px){
- .grid{grid-template-columns:repeat(6,minmax(0,1fr))}
- .grid>.drive{grid-column:1/-1;grid-row:auto;min-height:0}
- .grid>.panel:nth-child(2),.grid>.panel:nth-child(3),.grid>.panel:nth-child(4),.grid>.panel:nth-child(5){grid-column:span 3}
- .grid>.panel:nth-child(6){grid-column:1/-1}
-}
-@media(max-width:650px){
- .grid{grid-template-columns:minmax(0,1fr)}
- .grid>.drive,.grid>.panel:nth-child(n){grid-column:1/-1;grid-row:auto}
- .grid>.drive .drivebody{grid-template-columns:1fr}
-}
-
+:root{color-scheme:dark;--bg:#070a12;--surface:#101725;--surface2:#151f30;--line:#27364d;--muted:#8fa2bb;--ink:#f2f6ff;--cyan:#62f2df;--blue:#7895ff;--lime:#c4ff72;--red:#ff718e}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 10% 0%,#173d49 0,transparent 32%),radial-gradient(ellipse at 100% 35%,#252754 0,transparent 34%),var(--bg);color:var(--ink);font:14px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif}
+main{max-width:1500px;margin:auto;padding:24px 28px 38px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:15px 18px;margin-bottom:22px;background:#0d1421eF;border:1px solid var(--line);border-radius:18px;box-shadow:0 14px 40px #0005}
+.brand{display:flex;align-items:center;gap:13px}.logo{width:48px;height:48px;display:grid;place-items:center;border-radius:14px;background:linear-gradient(145deg,var(--cyan),var(--blue));color:#07121c;font-size:25px;font-weight:1000;box-shadow:0 0 28px #62f2df44}
+.eyebrow{font-size:9px;font-weight:900;letter-spacing:2px;color:var(--cyan)}.brand h1{font-size:23px;line-height:1.1;margin:2px 0;font-weight:900;letter-spacing:-.8px}.sub{font-size:11px;color:var(--muted)}
+.topright{display:flex;align-items:center;gap:9px;flex-wrap:wrap}.pill{display:flex;align-items:center;gap:8px;padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:#080e18;color:#c6d3e5;font-size:11px}.dot{width:8px;height:8px;border-radius:50%;background:#75839a}.dot.on{background:var(--lime);box-shadow:0 0 12px var(--lime)}
+.btn{border:1px solid transparent;border-radius:10px;padding:10px 14px;background:linear-gradient(115deg,var(--cyan),#92e9cb);color:#07131a;font-weight:900;font-size:11px;letter-spacing:.3px;cursor:pointer;transition:.16s}.btn:hover{filter:brightness(1.12);transform:translateY(-1px)}.btn:disabled{opacity:.4;cursor:not-allowed;transform:none}.btn.secondary{background:#182438;color:#dce8fa;border-color:#344760}
+.workspace{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(340px,.8fr);gap:18px;align-items:start}
+.leftstack,.rightstack{display:grid;gap:18px;min-width:0}
+.panel{position:relative;min-width:0;padding:20px;background:linear-gradient(150deg,#141f30,#0c1320);border:1px solid var(--line);border-radius:17px;box-shadow:0 15px 38px #0004,inset 0 1px #ffffff0a;overflow:hidden}
+.panel:before{content:"";position:absolute;top:0;left:22px;right:22px;height:1px;background:linear-gradient(90deg,transparent,#62f2df66,transparent)}
+.panelhead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:16px;padding-bottom:12px;border-bottom:1px solid #ffffff12}
+.panel h2{margin:0;font-size:11px;text-transform:uppercase;letter-spacing:1.6px;font-weight:900}
+.tag{padding:5px 8px;border:1px solid #3a696d;border-radius:6px;background:#62f2df0d;color:var(--cyan);font-size:9px;letter-spacing:1px;font-weight:900}
+.drive{background:linear-gradient(145deg,#142638,#0c1422);border-color:#36586b}
+.drivebody{display:grid;grid-template-columns:minmax(220px,1fr) minmax(190px,.8fr);gap:22px;align-items:center}
+.pad{width:min(100%,350px);aspect-ratio:1;margin:auto;display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.key{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:76px;border:1px solid #3a536c;border-radius:16px;background:linear-gradient(145deg,#263c55,#142235);color:#f2f8ff;box-shadow:inset 0 1px #ffffff18,0 8px 20px #0004;user-select:none;touch-action:none;transition:.12s}
+.key strong{font-size:28px;line-height:1;font-weight:950}.key small{margin-top:6px;color:#a8bfd2;font-size:9px;letter-spacing:1.2px;font-weight:800}.key.blank{visibility:hidden}.key.active{background:linear-gradient(145deg,#087f80,#365ed0);border-color:#8ffff0;box-shadow:0 0 26px #62f2df66;transform:scale(.96)}
+.stopkey{background:linear-gradient(145deg,#672e48,#321d31);border-color:#8a4a67}.stopkey strong{font-size:15px;color:#ffc2cf}
+.keylist{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:13px}.kbd{padding:4px 7px;border:1px solid #3b4e67;border-radius:5px;background:#1a2940;color:#e5efff;font-size:10px;font-weight:900}.hint{color:var(--muted);font-size:11px}
+.speedbox{padding:18px;border:1px solid #2b455e;border-radius:14px;background:#091321}
+.speednum{margin:3px 0;font-size:53px;line-height:1.1;font-weight:950;letter-spacing:-3px;color:#f5ffff}.speednum span:last-child{font-size:14px;color:var(--muted);letter-spacing:0}
+.range{width:100%;margin:15px 0;accent-color:var(--cyan)}
+#direction{color:var(--cyan);letter-spacing:1px}
+.statrow{display:grid;grid-template-columns:1fr 1fr;gap:9px}.stat{min-width:0;padding:12px;border:1px solid #293a51;border-radius:11px;background:#091321}.stat label{display:block;color:var(--muted);font-size:9px;text-transform:uppercase;letter-spacing:1.2px}.stat strong{display:block;margin-top:5px;font-size:14px;overflow-wrap:anywhere}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:10px}.field label{display:block;margin-bottom:6px;color:var(--muted);font-size:11px}.field select{width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;background:#091321;color:var(--ink)}
+#distanceValue{font-size:54px!important;font-weight:950;letter-spacing:-3px!important;color:var(--cyan)}#distanceBar{box-shadow:0 0 12px #62f2df66}
+#morseOutput{min-height:54px;max-height:120px;overflow:auto;margin-top:6px;padding:12px;border:1px solid #2b455e;border-radius:10px;background:#070f1b;color:var(--cyan);font:12px/1.7 ui-monospace,monospace;overflow-wrap:anywhere}
+#messageInput{min-width:0;padding:11px 12px;border:1px solid #344961;border-radius:9px;background:#080f1a;color:var(--ink);font:inherit;outline:none}#messageInput:focus{border-color:var(--cyan);box-shadow:0 0 0 3px #62f2df18}
+.log{height:125px;overflow:auto;padding:12px;border:1px solid #293b52;border-radius:10px;background:#070e18;color:#a9c0d7;font:11px/1.65 ui-monospace,monospace}
+.notice{margin-top:18px;padding:14px 16px;border:1px solid #554b37;border-radius:12px;background:#211e18;color:#c8bea9;font-size:11px}.notice b{color:#ffe0a0}.foot{margin-top:13px;color:#687d98;font-size:10px;text-align:center;letter-spacing:.2px}.hidden{display:none}
+@media(max-width:1000px){main{padding:16px}.workspace{grid-template-columns:1fr}.rightstack{grid-template-columns:repeat(2,minmax(0,1fr))}.rightstack>.panel:last-child{grid-column:1/-1}}
+@media(max-width:650px){main{padding:10px}.top{align-items:flex-start;flex-direction:column;padding:13px}.topright{width:100%}.topright .pill{flex:1}.workspace,.leftstack,.rightstack{grid-template-columns:1fr;gap:12px}.rightstack>.panel:last-child{grid-column:auto}.panel{padding:15px}.drivebody{grid-template-columns:1fr}.pad{width:min(100%,300px)}.key{min-height:68px}.speedbox{width:100%}.notice{line-height:1.7}}
 </style>
 </head>
 <body>
 <main>
   <header class="top">
-    <div class="brand"><div class="logo">⚡</div><div><div class="eyebrow">FIREFLY // SPIKE PRIME</div><h1>SPIKE Drive</h1><div class="sub">Control deck · Drive, steer & voice</div></div></div>
-    <div class="topright"><div class="pill"><i class="dot" id="dot"></i><span id="status">Not connected</span></div><button class="btn" id="connect">Connect hub ↗</button><button class="btn secondary" id="disconnect" disabled>Disconnect</button></div>
+    <div class="brand"><div class="logo">⚡</div><div><div class="eyebrow">FIREFLY / SPIKE PRIME SYSTEM</div><h1>SPIKE Drive</h1><div class="sub">Remote control interface · Control station 01</div></div></div>
+    <div class="topright"><div class="pill"><i class="dot" id="dot"></i><span id="status">Not connected</span></div><button class="btn" id="connect">CONNECT HUB ↗</button><button class="btn secondary" id="disconnect" disabled>DISCONNECT</button></div>
   </header>
-  
-  <section class="hero-banner">
-    <div class="hero-copy">
-      <div class="hero-kicker"><span class="live-pulse"></span> ROBOT CONTROL SYSTEM ONLINE</div>
-      <div class="hero-title">READY TO <span>DRIVE?</span></div>
-      <p>Your command center for Firefly. Connect your hub, take control, and watch your sensor data live.</p>
-      <div class="hero-chips"><span>01 / DRIVE</span><span>02 / STEER</span><span>03 / MONITOR</span></div>
-    </div>
-    <div class="hero-art" aria-hidden="true"><div class="orbit orbit-one"></div><div class="orbit orbit-two"></div><div class="core">⚡</div><div class="hero-caption">FIREFLY<br><b>SPIKE PRIME</b></div></div>
-  </section>
-  <section class="grid">
-    <div class="panel drive">
-      <div class="panelhead"><h2>Drive controls</h2><span class="tag">WASD READY</span></div>
-      <div class="drivebody">
-        <div>
-          <div class="pad" aria-label="Keyboard control pad">
-            <div class="key blank"></div><div class="key" data-key="w"><strong>W</strong><small>FORWARD</small></div><div class="key blank"></div>
-            <div class="key" data-key="a"><strong>A</strong><small>LEFT</small></div><div class="key stopkey" data-key=" "><strong>SPACE</strong><small>STOP</small></div><div class="key" data-key="d"><strong>D</strong><small>RIGHT</small></div>
-            <div class="key blank"></div><div class="key" data-key="s"><strong>S</strong><small>REVERSE</small></div><div class="key blank"></div>
+  <section class="workspace">
+    <div class="leftstack">
+      <div class="panel drive">
+        <div class="panelhead"><h2>01 / Pilot controls</h2><span class="tag">MANUAL DRIVE</span></div>
+        <div class="drivebody">
+          <div>
+            <div class="pad" aria-label="Keyboard control pad">
+              <div class="key blank"></div><div class="key" data-key="w"><strong>W</strong><small>FORWARD</small></div><div class="key blank"></div>
+              <div class="key" data-key="a"><strong>A</strong><small>LEFT</small></div><div class="key stopkey" data-key=" "><strong>SPACE</strong><small>EMERGENCY STOP</small></div><div class="key" data-key="d"><strong>D</strong><small>RIGHT</small></div>
+              <div class="key blank"></div><div class="key" data-key="s"><strong>S</strong><small>REVERSE</small></div><div class="key blank"></div>
+            </div>
+            <div class="keylist"><span class="kbd">W</span><span class="kbd">A</span><span class="kbd">S</span><span class="kbd">D</span><span class="hint">Hold to move · Release to stop</span></div>
           </div>
-          <div class="keylist"><span class="kbd">W</span><span class="kbd">A</span><span class="kbd">S</span><span class="kbd">D</span><span class="hint">hold to drive · release to stop</span></div>
+          <div class="speedbox">
+            <div class="hint">MOTOR OUTPUT</div><div class="speednum"><span id="speedVal">45</span><span> %</span></div>
+            <input class="range" type="range" id="speed" min="10" max="100" value="45" step="5">
+            <div class="hint">Adjust drive power. Start slow and keep the wheels clear during testing.</div>
+            <div style="height:18px"></div><div class="hint">ACTIVE COMMAND</div><div id="direction" style="font-size:18px;font-weight:900;margin-top:5px">IDLE</div>
+          </div>
         </div>
-        <div class="speedbox">
-          <div class="hint">MOTOR POWER</div><div class="speednum"><span id="speedVal">45</span><span> %</span></div>
-          <input class="range" type="range" id="speed" min="10" max="100" value="45" step="5">
-          <div class="hint">Use a low speed to test your build. Keep the wheels off the ground for the first test.</div>
-          <div style="height:14px"></div>
-          <div class="hint">CURRENT INPUT</div><div id="direction" style="font-size:18px;font-weight:800;margin-top:4px">IDLE</div>
+      </div>
+      <div class="panel">
+        <div class="panelhead"><h2>02 / Morse transmitter</h2><span class="tag">AUDIO SIGNAL</span></div>
+        <div class="hint">Convert a message into short and long audio pulses from your Chromebook speaker.</div>
+        <div style="display:flex;gap:8px;margin-top:13px;flex-wrap:wrap">
+          <input id="messageInput" type="text" maxlength="240" placeholder="Enter message to encode…" style="flex:1">
+          <button class="btn" id="speakButton" type="button">▶ PLAY</button>
+          <button class="btn secondary" id="stopMorseButton" type="button">STOP</button>
         </div>
+        <div class="hint" style="margin-top:12px">ENCODED OUTPUT</div>
+        <div id="morseOutput">Your Morse code will appear here.</div>
+        <div class="hint" style="margin-top:8px">Dot = short pulse · Dash = long pulse · Word = pause</div>
       </div>
     </div>
-    
+    <div class="rightstack">
       <div class="panel">
-        <div class="panelhead"><h2>Hub connection</h2><span class="tag">BLE</span></div>
-        <div class="statrow"><div class="stat"><label>Device</label><strong id="deviceName">—</strong></div><div class="stat"><label>Link</label><strong id="linkState">Offline</strong></div></div>
-        <div style="height:14px"></div><div class="hint">Turn on the hub and press its Bluetooth button until it flashes blue. Choose the LEGO Hub in Chrome's picker. This picker can show other nearby Bluetooth devices too, so select the SPIKE Prime hub.</div>
+        <div class="panelhead"><h2>03 / Hub link</h2><span class="tag">BLUETOOTH LE</span></div>
+        <div class="statrow"><div class="stat"><label>Connected device</label><strong id="deviceName">—</strong></div><div class="stat"><label>Connection</label><strong id="linkState">Offline</strong></div></div>
+        <div style="height:12px"></div><div class="hint">Power on Firefly and put the hub into Bluetooth pairing mode. Select the SPIKE Prime hub in Chrome's device picker.</div>
       </div>
       <div class="panel">
-        <div class="panelhead"><h2>Motor setup</h2><span class="tag">TWO MOTORS</span></div>
-        <div class="statrow"><div class="stat"><label>Drive motor</label><strong>Port B · W / S</strong></div><div class="stat"><label>Steering motor</label><strong>Port D · A / D</strong></div></div>
-        <div class="hint" style="margin-top:10px">W/S control forward and backward on B. A/D control left and right on D. Space stops both motors.</div>
+        <div class="panelhead"><h2>04 / Motor map</h2><span class="tag">PORT ASSIGNMENT</span></div>
+        <div class="statrow"><div class="stat"><label>Drive motor</label><strong>PORT B · W / S</strong></div><div class="stat"><label>Steering motor</label><strong>PORT D · A / D</strong></div></div>
+        <div class="hint" style="margin-top:11px">W/S drive forward and reverse. A/D steer left and right. Space brakes both motors.</div>
       </div>
       <div class="panel">
-        <div class="panelhead"><h2>Distance sensor</h2><span class="tag">PORT F</span></div>
-        <div style="display:flex;align-items:baseline;gap:8px;margin:4px 0 10px">
-          <strong id="distanceValue" style="font-size:42px;letter-spacing:-2px">—</strong>
-          <span style="color:var(--muted);font-size:13px">cm</span>
-          <span id="distanceState" class="hint" style="margin-left:auto">Waiting for sensor</span>
-        </div>
-        <div style="height:10px;border-radius:99px;background:#26364f;overflow:hidden"><div id="distanceBar" style="height:100%;width:0%;border-radius:99px;background:linear-gradient(90deg,var(--cyan),var(--green));transition:width .15s"></div></div>
-        <div class="hint" style="margin-top:9px">Live reading from the SPIKE Prime distance sensor plugged into port F.</div>
+        <div class="panelhead"><h2>05 / Range sensor</h2><span class="tag">PORT F / LIVE</span></div>
+        <div style="display:flex;align-items:baseline;gap:9px;margin:4px 0 12px"><strong id="distanceValue">—</strong><span style="color:var(--muted);font-size:13px">cm</span><span id="distanceState" class="hint" style="margin-left:auto">Waiting for sensor</span></div>
+        <div style="height:8px;border-radius:99px;background:#26364f;overflow:hidden"><div id="distanceBar" style="height:100%;width:0%;border-radius:99px;background:linear-gradient(90deg,var(--cyan),var(--lime));transition:width .15s"></div></div>
+        <div class="hint" style="margin-top:10px">Live distance measurement from the sensor connected to port F.</div>
       </div>
       <div class="panel">
-        <div class="panelhead"><h2>Morse code transmitter</h2><span class="tag">AUDIO SIGNAL</span></div>
-        <div class="hint">Type a message and press Play Morse. Your Chromebook speaker will transmit it as short and long beeps.</div>
-        <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">
-          <input id="messageInput" type="text" maxlength="240" placeholder="Type a message to convert to Morse…" style="flex:1;min-width:150px;padding:12px;background:#0b1422;border:1px solid var(--line);color:var(--ink);border-radius:10px;font:inherit">
-          <button class="btn" id="speakButton" type="button">▶ Play Morse</button>
-          <button class="btn secondary" id="stopMorseButton" type="button">Stop</button>
-        </div>
-        <div class="hint" style="margin-top:9px">Morse code:</div>
-        <div id="morseOutput" style="min-height:48px;max-height:110px;overflow:auto;margin-top:5px;padding:10px;background:#080f1b;border:1px solid var(--line);border-radius:10px;color:var(--cyan);font:12px/1.7 ui-monospace,monospace;overflow-wrap:anywhere">Your Morse code will appear here.</div>
-        <div class="hint" style="margin-top:8px">Dot = short beep · Dash = long beep · Space = pause between words.</div>
-      </div>
-      <div class="panel">
-        <div class="panelhead"><h2>Activity</h2><span class="tag">LIVE LOG</span></div>
+        <div class="panelhead"><h2>06 / System activity</h2><span class="tag">EVENT STREAM</span></div>
         <div class="log" id="log">Ready. Connect your hub to begin.</div>
       </div>
+    </div>
   </section>
   <div class="notice"><b>Connection help:</b> Turn on Bluetooth in ChromeOS settings. On the hub, the connection button should flash blue (waiting to connect); a solid blue light means it is already connected to another device. Close the SPIKE app on other devices, then try again. Open this page over HTTPS or localhost. <br><br><b>Morse note:</b> Beeps play through your Chromebook speaker, not the Firefly hub speaker.</div>
-  <div class="foot">Port B: W = forward, S = backward. Port D: A = left, D = right. Release a key to stop that motor; Space stops both.</div>
+  <div class="foot">PORT B: DRIVE · PORT D: STEERING · PORT F: DISTANCE · SPACE: STOP ALL</div>
 </main>
 <script>
 
@@ -653,4 +494,5 @@ $('disconnect').addEventListener('click',()=>{
 });
 
 </script>
+</body>
 </body></html>
