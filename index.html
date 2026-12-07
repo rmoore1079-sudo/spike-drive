@@ -269,7 +269,8 @@ function drive(){
  if(drivePower>0)moving.push('FORWARD');else if(drivePower<0)moving.push('BACKWARD');
  if(steerPower<0)moving.push('LEFT');else if(steerPower>0)moving.push('RIGHT');
  $('direction').textContent=moving.length?moving.join(' + '):'IDLE';
- lastDrive=setMotor(DRIVE_PORT,drivePower,lastDrive);
+ // Port B is mounted in the opposite orientation, so invert its motor power.
+ lastDrive=setMotor(DRIVE_PORT,-drivePower,lastDrive);
  lastSteer=setMotor(STEER_PORT,steerPower,lastSteer);
 }
 function press(k){if(k===' '){stopAll();return}if(!['w','a','s','d'].includes(k)||pressed.has(k))return;pressed.add(k);document.querySelector(`[data-key="${k}"]`)?.classList.add('active');drive()}
