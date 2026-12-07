@@ -209,7 +209,7 @@ async function installController(){
  if(!maxPacketSize||!maxChunkSize)throw new Error('Hub returned invalid BLE upload limits.');
  log('Hub firmware '+info[5]+'.'+info[6]+'.'+(info[7]|(info[8]<<8))+'; upload chunk '+maxChunkSize+' bytes.');
  status('Installing controller…',true);
- const response=await fetch('./hub_controller.py?version=1',{cache:'no-store'});
+ const response=await fetch('./hub_controller.py?version=2',{cache:'no-store'});
  if(!response.ok)throw new Error('Could not load hub_controller.py ('+response.status+').');
  const program=new TextEncoder().encode(await response.text());
  if(program.length<1000)throw new Error('Controller program file looks incomplete.');
