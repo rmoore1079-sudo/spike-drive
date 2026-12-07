@@ -953,7 +953,32 @@ def _handle_sound(cmd, obj, req_id):
     global _cached_volume
     action = cmd.split('.')[1]  # beep, play, stop, set_volume, read
     try:
-        if action == 'beep':
+        if action == 'morse':
+            # Play International Morse code directly through the SPIKE hub speaker.
+            code = str(obj.get('code', ''))
+            freq = max(200, min(2000, int(obj.get('freq', 650))))
+            unit = max(60, min(300, int(obj.get('unit', 120))))
+            tokens = code.split()
+            for index, token in enumerate(tokens):
+                if token == '/':
+                    time.sleep_ms(unit * 4)
+                    continue
+                for symbol_index, symbol in enumerate(token):
+                    if symbol not in '.-':
+                        continue
+                    duration = unit if symbol == '.' else unit * 3
+                    hub.sound.beep(freq, duration, _hw_volume())
+                    time.sleep_ms(duration)
+                    if symbol_index < len(token) - 1:
+                        time.sleep_ms(unit)
+                if index < len(tokens) - 1 and tokens[index + 1] != '/':
+                    time.sleep_ms(unit * 3)
+                elif index < len(tokens) - 1 and tokens[index + 1] == '/':
+                    time.sleep_ms(unit * 3)
+            _send({'event': 'sound_complete', 'request_id': req_id} if req_id else
+                  {'event': 'sound_complete'})
+
+        elif action == 'beep':
             freq = int(obj.get('freq', 440))
             dur = obj.get('duration')
             if dur is not None:
