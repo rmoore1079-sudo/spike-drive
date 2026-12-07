@@ -9,7 +9,7 @@ main{max-width:1600px;margin:auto;padding:24px 30px 40px}
 .brand{display:flex;align-items:center;gap:14px}.logo{width:48px;height:48px;display:grid;place-items:center;background:var(--acid);color:#10170c;border-radius:14px;font-size:26px;font-weight:1000;box-shadow:0 0 28px #b7ff3c40}
 .eyebrow{font-size:10px;color:var(--acid);letter-spacing:3px;font-weight:950}.brand h1{font-size:25px;letter-spacing:-1px;margin:0;font-weight:950}.sub{font-size:11px;color:var(--muted)}
 .topright{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
-.menuWrap{position:relative;flex:0 0 auto}#menuButton{min-width:154px;min-height:58px;padding:15px 22px;background:var(--acid);border:2px solid #e6ffb8;color:#10170c;font-size:15px;font-weight:1000;letter-spacing:1.8px;border-radius:11px;box-shadow:0 0 0 3px #b7ff3c22,0 0 26px #b7ff3c66;display:flex;align-items:center;justify-content:center;gap:10px}#menuButton:hover{filter:brightness(1.14);transform:translateY(-2px);box-shadow:0 0 0 4px #b7ff3c30,0 0 34px #b7ff3c99}#menuButton:focus-visible{outline:3px solid white;outline-offset:4px}.menuPanel{display:none;position:absolute;z-index:20;right:0;top:calc(100% + 9px);width:220px;padding:14px;background:#111a17;border:1px solid #405448;border-radius:12px;box-shadow:0 18px 40px #0009}.menuPanel.open{display:block}.menuTitle{font-size:10px;letter-spacing:1.5px;color:var(--muted);font-weight:900;margin:0 0 10px}.themeChoice{display:flex;align-items:center;justify-content:space-between;width:100%;padding:10px;border:1px solid transparent;border-radius:7px;background:transparent;color:var(--ink);font:inherit;text-align:left;cursor:pointer}.themeChoice:hover,.themeChoice.selected{background:#203027;border-color:#4a674f}.themeChoice span:last-child{color:var(--acid);font-size:10px;font-weight:900}
+.menuWrap{position:relative;flex:0 0 auto}body[data-menu-size="small"] #menuButton{min-width:108px;min-height:40px;padding:8px 13px;font-size:11px;border-radius:8px}body[data-menu-size="small"] #menuButton span:first-child{font-size:17px!important}body[data-menu-size="medium"] #menuButton{min-width:132px;min-height:49px;padding:11px 17px;font-size:13px;border-radius:9px}body[data-menu-size="medium"] #menuButton span:first-child{font-size:20px!important}#cameraVideo{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;background:#050907;border:1px solid var(--line);border-radius:9px}#menuButton{min-width:154px;min-height:58px;padding:15px 22px;background:var(--acid);border:2px solid #e6ffb8;color:#10170c;font-size:15px;font-weight:1000;letter-spacing:1.8px;border-radius:11px;box-shadow:0 0 0 3px #b7ff3c22,0 0 26px #b7ff3c66;display:flex;align-items:center;justify-content:center;gap:10px}#menuButton:hover{filter:brightness(1.14);transform:translateY(-2px);box-shadow:0 0 0 4px #b7ff3c30,0 0 34px #b7ff3c99}#menuButton:focus-visible{outline:3px solid white;outline-offset:4px}.menuPanel{display:none;position:absolute;z-index:20;right:0;top:calc(100% + 9px);width:220px;padding:14px;background:#111a17;border:1px solid #405448;border-radius:12px;box-shadow:0 18px 40px #0009}.menuPanel.open{display:block}.menuTitle{font-size:10px;letter-spacing:1.5px;color:var(--muted);font-weight:900;margin:0 0 10px}.themeChoice{display:flex;align-items:center;justify-content:space-between;width:100%;padding:10px;border:1px solid transparent;border-radius:7px;background:transparent;color:var(--ink);font:inherit;text-align:left;cursor:pointer}.themeChoice:hover,.themeChoice.selected{background:#203027;border-color:#4a674f}.themeChoice span:last-child{color:var(--acid);font-size:10px;font-weight:900}
 body[data-theme="light"]{color-scheme:light;--ink:#17231d;--muted:#617267;--line:#cbd8ce;--acid:#5a9c0c;background:radial-gradient(ellipse at 45% -15%,#dcebd3 0,transparent 42%),#edf2ed;color:#17231d}
 body[data-theme="light"] .top{border-color:#cbd8ce}body[data-theme="light"] .pill{background:#fff;border-color:#cbd8ce;color:#24352a}
 body[data-theme="light"] .panel{background:linear-gradient(145deg,#fff,#f2f6f2);border-color:#cbd8ce;box-shadow:0 12px 30px #30452f12}
@@ -49,7 +49,7 @@ body[data-theme="light"] .liveflag{border-color:#c4d8b6;color:#477d0b}body[data-
 @media(max-width:650px){main{padding:10px}.top{align-items:flex-start;flex-direction:column}.topright{width:100%}.topright .pill{flex:1}.intro{align-items:flex-start;flex-direction:column;padding:22px 0 17px}.workspace,.leftstack,.rightstack{grid-template-columns:1fr;gap:11px}.rightstack>.panel:last-child{grid-column:auto}.panel{padding:15px}.drivebody{grid-template-columns:1fr}.pad{width:min(100%,310px)}.key{min-height:68px}.speedbox{width:100%}}
 </style></head><body><main>
 <header class="top"><div class="brand"><div class="logo">ϟ</div><div><div class="eyebrow">FIREFLY // SPIKE PRIME</div><h1>SPIKE DRIVE</h1><div class="sub">REMOTE VEHICLE INTERFACE · CONTROL SYSTEM 01</div></div></div>
-<div class="topright"><div class="menuWrap"><button class="btn" id="menuButton" aria-expanded="false"><span style="font-size:23px;line-height:1">☰</span><span>MENU</span></button><div class="menuPanel" id="menuPanel"><div class="menuTitle">APPEARANCE</div><button class="themeChoice" id="darkTheme">Dark theme <span>●</span></button><button class="themeChoice" id="lightTheme">Light theme <span>○</span></button></div></div><div class="pill"><i class="dot" id="dot"></i><span id="status">Not connected</span></div><button class="btn" id="connect">CONNECT HUB ↗</button><button class="btn secondary" id="disconnect" disabled>DISCONNECT</button></div></header>
+<div class="topright"><div class="menuWrap"><button class="btn" id="menuButton" aria-expanded="false"><span style="font-size:23px;line-height:1">☰</span><span>MENU</span></button><div class="menuPanel" id="menuPanel"><div class="menuTitle">APPEARANCE</div><button class="themeChoice" id="darkTheme">Dark theme <span>●</span></button><button class="themeChoice" id="lightTheme">Light theme <span>○</span></button><div class="menuTitle" style="margin-top:15px">MENU BUTTON SIZE</div><button class="themeChoice" id="menuSmall">Small <span>○</span></button><button class="themeChoice" id="menuMedium">Medium <span>○</span></button><button class="themeChoice" id="menuLarge">Large <span>✓</span></button></div></div><div class="pill"><i class="dot" id="dot"></i><span id="status">Not connected</span></div><button class="btn" id="connect">CONNECT HUB ↗</button><button class="btn secondary" id="disconnect" disabled>DISCONNECT</button></div></header>
 <section class="intro"><div><div class="eyebrow">PILOT CONSOLE / LIVE TELEMETRY</div><h2>TAKE <em>CONTROL.</em></h2><p>Manual drive interface for Firefly. Hold a direction to move; release to brake.</p></div><div class="liveflag">● SYSTEM STANDBY</div></section>
 <section class="workspace"><div class="leftstack">
 <div class="panel drive"><div class="panelhead"><h2>01 / Direction control</h2><span class="tag">WASD INPUT</span></div><div class="drivebody"><div><div class="pad">
@@ -62,7 +62,7 @@ body[data-theme="light"] .liveflag{border-color:#c4d8b6;color:#477d0b}body[data-
 <div class="panel"><div class="panelhead"><h2>03 / Hub link</h2><span class="tag">BLUETOOTH</span></div><div class="statrow"><div class="stat"><label>Device</label><strong id="deviceName">—</strong></div><div class="stat"><label>Connection</label><strong id="linkState">Offline</strong></div></div><div class="hint" style="margin-top:13px">Power on Firefly and pair through the Chrome Bluetooth picker.</div></div>
 <div class="panel"><div class="panelhead"><h2>04 / Motor map</h2><span class="tag">PORT ASSIGNMENTS</span></div><div class="statrow"><div class="stat"><label>Traction</label><strong>PORT B · W / S</strong></div><div class="stat"><label>Steering</label><strong>PORT D · A / D</strong></div></div><div class="hint" style="margin-top:12px">Space key applies brake to both motors.</div></div>
 <div class="panel"><div class="panelhead"><h2>05 / Range finder</h2><span class="tag">SENSOR F</span></div><div style="display:flex;align-items:baseline;gap:9px;margin:4px 0 12px"><strong id="distanceValue">—</strong><span style="color:var(--muted);font-size:13px">cm</span><span id="distanceState" class="hint" style="margin-left:auto">Waiting for sensor</span></div><div style="height:8px;border-radius:99px;background:#293a30;overflow:hidden"><div id="distanceBar" style="height:100%;width:0%;border-radius:99px;background:linear-gradient(90deg,#7cba24,#c8ff5c);transition:width .15s"></div></div><div class="hint" style="margin-top:11px">Live distance reading · Port F</div></div>
-<div class="panel"><div class="panelhead"><h2>06 / System events</h2><span class="tag">CONSOLE</span></div><div class="log" id="log">Ready. Connect your hub to begin.</div></div>
+<div class="panel"><div class="panelhead"><h2>06 / Camera view</h2><span class="tag">LIVE VIDEO</span></div><video id="cameraVideo" autoplay playsinline muted></video><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:12px"><button class="btn" id="cameraToggle" type="button">▶ START CAMERA</button><span class="hint" id="cameraStatus">Camera is off</span></div><div class="hint" style="margin-top:9px">Uses your Chromebook’s camera. Allow camera access when Chrome asks.</div></div><div class="panel"><div class="panelhead"><h2>07 / System events</h2><span class="tag">CONSOLE</span></div><div class="log" id="log">Ready. Connect your hub to begin.</div></div>
 </div></section>
 <div class="notice"><b>Connection:</b> Use Chrome on Chromebook with Bluetooth enabled. The hub's Bluetooth light should flash blue while waiting to connect. Close the SPIKE app on other devices if the hub is already connected. <b>Morse:</b> Audio plays through your Chromebook speaker, not the hub speaker.</div><div class="foot">SPIKE PRIME · PORT B DRIVE · PORT D STEERING · PORT F DISTANCE · SPACE STOP ALL</div></main>
 <script>
@@ -410,6 +410,44 @@ setTheme(savedTheme);
 menuButton.addEventListener('click',()=>{const open=menuPanel.classList.toggle('open');menuButton.setAttribute('aria-expanded',String(open));});
 document.getElementById('darkTheme').addEventListener('click',()=>setTheme('dark'));
 document.getElementById('lightTheme').addEventListener('click',()=>setTheme('light'));
+function setMenuSize(size){
+ document.body.dataset.menuSize=size;
+ try{localStorage.setItem('spike-drive-menu-size',size);}catch(e){}
+ ['Small','Medium','Large'].forEach(label=>{
+  const el=document.getElementById('menu'+label);
+  el.classList.toggle('selected',label.toLowerCase()===size);
+  el.lastElementChild.textContent=label.toLowerCase()===size?'✓':'○';
+ });
+}
+let savedMenuSize='large';try{savedMenuSize=localStorage.getItem('spike-drive-menu-size')||'large';}catch(e){}
+setMenuSize(['small','medium','large'].includes(savedMenuSize)?savedMenuSize:'large');
+document.getElementById('menuSmall').addEventListener('click',()=>setMenuSize('small'));
+document.getElementById('menuMedium').addEventListener('click',()=>setMenuSize('medium'));
+document.getElementById('menuLarge').addEventListener('click',()=>setMenuSize('large'));
+
+let cameraStream=null;
+async function toggleCamera(){
+ const button=$('cameraToggle');
+ if(cameraStream){
+  cameraStream.getTracks().forEach(track=>track.stop());
+  cameraStream=null;$('cameraVideo').srcObject=null;
+  button.textContent='▶ START CAMERA';$('cameraStatus').textContent='Camera is off';return;
+ }
+ if(!navigator.mediaDevices?.getUserMedia){$('cameraStatus').textContent='Camera unavailable. Open this page in Chrome over HTTPS.';return;}
+ try{
+  button.disabled=true;$('cameraStatus').textContent='Requesting camera permission…';
+  cameraStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user'},audio:false});
+  $('cameraVideo').srcObject=cameraStream;
+  await $('cameraVideo').play();
+  button.textContent='■ STOP CAMERA';$('cameraStatus').textContent='Camera is live';
+ }catch(e){
+  if(cameraStream){cameraStream.getTracks().forEach(track=>track.stop());cameraStream=null;}
+  $('cameraStatus').textContent=e.name==='NotAllowedError'?'Camera permission was denied. Allow it in Chrome site settings.':'Could not start camera: '+e.message;
+ }finally{button.disabled=false;}
+}
+$('cameraToggle').addEventListener('click',toggleCamera);
+window.addEventListener('pagehide',()=>{if(cameraStream)cameraStream.getTracks().forEach(track=>track.stop());});
+
 document.addEventListener('click',e=>{if(!e.target.closest('.menuWrap')){menuPanel.classList.remove('open');menuButton.setAttribute('aria-expanded','false');}});
 </script>
 </body></html>
