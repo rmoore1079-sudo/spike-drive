@@ -16,6 +16,39 @@ body{background:radial-gradient(ellipse at 0% 0%,#17465a 0,transparent 42%),radi
 .logo{border-radius:14px;transform:rotate(-4deg)}
 .btn{transition:transform .15s,filter .15s}.btn:hover{filter:brightness(1.12);transform:translateY(-1px)}
 .key{touch-action:none}
+
+/* Neon sci-fi dashboard visual refresh */
+:root{--cyan:#55f0f2;--blue:#668dff;--panel:#101d31;--line:#294766}
+body{background:
+ radial-gradient(ellipse at 14% 2%,#0c6b78aa 0,transparent 34%),
+ radial-gradient(ellipse at 92% 9%,#3c43a5aa 0,transparent 31%),
+ linear-gradient(145deg,#050914,#0a1221 55%,#080d18);background-attachment:fixed}
+main{max-width:1240px;padding-top:32px}
+.top{padding:15px 18px;border:1px solid #34516e;border-radius:22px;background:linear-gradient(110deg,#10253acc,#10172ccc);box-shadow:0 16px 50px #0006,inset 0 1px #ffffff0c}
+.logo{width:54px;height:54px;border:1px solid #b8ffff66;box-shadow:0 0 26px #55f0f255,0 8px 28px #0006}
+.brand h1{font-size:26px;letter-spacing:-1px}
+.eyebrow{color:#75f8f5;letter-spacing:2.5px}
+.panel{position:relative;overflow:hidden;border:1px solid #355477;border-radius:23px;background:linear-gradient(145deg,#172b45f5,#0b1526f7);box-shadow:0 20px 55px #0006,inset 0 1px #ffffff0c}
+.panel:before{content:"";position:absolute;inset:0 18% auto 18%;height:1px;background:linear-gradient(90deg,transparent,#70f8f4aa,transparent)}
+.panelhead{position:relative}
+.panel h2{font-size:14px;text-transform:uppercase;letter-spacing:1.15px}
+.tag{color:#80fbf7;border-color:#55f0f266;background:#55f0f20d;box-shadow:0 0 16px #55f0f211}
+.pill{background:#0a1728dd;border-color:#34506e}
+.btn{background:linear-gradient(120deg,#55f0f2,#7598ff);box-shadow:0 0 22px #55f0f233,0 7px 20px #0004}
+.btn.secondary{background:linear-gradient(145deg,#1d304b,#142238);border-color:#385573}
+.drive{min-height:430px}
+.key{border-color:#3a5879;background:linear-gradient(145deg,#263f60,#14263e);box-shadow:inset 0 1px #ffffff17,0 10px 24px #0005;transition:all .14s ease}
+.key strong{font-size:25px;text-shadow:0 0 15px #8ff}
+.key small{letter-spacing:1.3px}
+.key.active{background:linear-gradient(145deg,#087f8c,#345fbd);border-color:#8affff;box-shadow:0 0 30px #55f0f277,inset 0 1px #ffffff55}
+.stopkey{background:linear-gradient(145deg,#632e49,#2c1a31);border-color:#874d69}
+.speedbox,.stat,.log,#morseOutput{background:linear-gradient(145deg,#081322,#101e32);border-color:#2b4664}
+.speednum{color:#f5fdff;text-shadow:0 0 20px #55f0f255}
+.stat strong{color:#eafcff}
+.notice{border-color:#806d45;background:linear-gradient(110deg,#332b1b99,#1b1c2499);box-shadow:inset 0 1px #fff1}
+.foot{letter-spacing:.3px}
+@media(max-width:780px){main{padding:14px 12px 28px}.top{padding:13px}.brand h1{font-size:23px}}
+
 </style>
 </head>
 <body>
@@ -364,10 +397,56 @@ const MORSE={
  '6':'-....','7':'--...','8':'---..','9':'----.',
  '.':'.-.-.-',',':'--..--','?':'..--..',"'":'.----.','!':'-.-.--','/':'-..-.',
  '(':'-.--.',')':'-.--.-','&':'.-... ',':':'---...',';':'-.-.-.','=':'-...-',
- '+':'.-.-.','-':'-....-','_':'..--.-','"':'.-..-.','
+ '+':'.-.-.','-':'-....-','_':'..--.-','"':'.-..-.', '$':'...-..-','@':'.--.-.'
+};
+let morseContext=null,morseOscillator=null;
+function encodeMorse(value){
+ return value.toUpperCase().split('').map(ch=>ch===' '?' / ':(MORSE[ch]||'')).filter(Boolean).join(' ');
+}
+function stopMorse(){
+ if(morseOscillator){try{morseOscillator.stop();}catch(e){}morseOscillator=null;}
+ if(morseContext){morseContext.close().catch(()=>{});morseContext=null;}
+ $('speakButton').disabled=false;
+}
+async function playMorse(){
+ const value=$('messageInput').value.trim();
+ if(!value){log('Type a message first.');return;}
+ const code=encodeMorse(value);
+ if(!code){log('No supported letters or numbers found.');return;}
+ $('morseOutput').textContent=code;
+ stopMorse();
+ const AudioCtx=window.AudioContext||window.webkitAudioContext;
+ if(!AudioCtx){log('Audio playback is not supported in this browser.');return;}
+ try{
+  morseContext=new AudioCtx();await morseContext.resume();
+  const ctx=morseContext,osc=ctx.createOscillator(),gain=ctx.createGain();
+  morseOscillator=osc;osc.type='sine';osc.frequency.value=650;gain.gain.value=0;
+  osc.connect(gain);gain.connect(ctx.destination);
+  const unit=0.12;let t=ctx.currentTime+0.08;
+  for(let i=0;i<value.length;i++){
+   const ch=value[i].toUpperCase();
+   if(ch===' '){t+=5*unit;continue;}
+   const pattern=MORSE[ch];if(!pattern)continue;
+   for(let j=0;j<pattern.length;j++){
+    const duration=pattern[j]==='.'?unit:3*unit;
+    gain.gain.setValueAtTime(0.0001,t);
+    gain.gain.setValueAtTime(0.18,t+0.005);
+    gain.gain.setValueAtTime(0.0001,t+duration);
+    t+=duration+unit;
+   }
+   t+=2*unit;
+  }
+  osc.start();osc.stop(t+0.05);$('speakButton').disabled=true;
+  log('Playing Morse code for: '+value);
+  osc.onended=()=>{if(morseOscillator===osc){morseOscillator=null;ctx.close().catch(()=>{});morseContext=null;$('speakButton').disabled=false;log('Morse playback finished.');}};
+ }catch(e){stopMorse();log('Morse audio error: '+e.message);}
+}
+$('speakButton').addEventListener('click',playMorse);
+$('stopMorseButton').addEventListener('click',()=>{stopMorse();log('Morse playback stopped.');});
+$('messageInput').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();playMorse();}});
 $('disconnect').addEventListener('click',()=>{
-  if(device?.gatt?.connected) device.gatt.disconnect();
-  else resetConnection('Disconnected');
+ if(device?.gatt?.connected)device.gatt.disconnect();
+ else resetConnection('Disconnected');
 });
 
 </script>
