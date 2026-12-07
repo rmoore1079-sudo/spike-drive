@@ -65,7 +65,7 @@ main{max-width:1120px;margin:auto;padding:26px 18px 42px}.top{display:flex;justi
       </div>
     </div>
   </section>
-  <div class="notice"><b>Connection troubleshooting:</b> Turn on Bluetooth in ChromeOS settings. On the hub, the connection button should flash blue (waiting to connect); a solid blue light means it is already connected to another device. Close the SPIKE app on other devices, then try again. Open this page over HTTPS or localhost. <br><br><b>Motor control is not enabled yet.</b> This page now connects to the hub using LEGO’s documented SPIKE Prime BLE service and confirms the RX/TX characteristics. The WASD buttons are displayed, but this page does not yet send valid SPIKE motor or distance-sensor protocol messages.</div>
+  <div class="notice"><b>Connection:</b> Connect Firefly here. SPIKE Drive will install its motor and sensor controller over Bluetooth automatically. Keep the wheels off the ground for the first low-speed test.</div>
   <div class="foot">Port B: W = forward, S = backward. Port D: A = left, D = right. Release a key to stop that motor; Space stops both.</div>
 </main>
 <script>
@@ -94,11 +94,167 @@ function resetConnection(message){
   $('distanceState').textContent='Not connected';
   log(message);
 }
-function sendCommand(obj){
-  // The official SPIKE Prime BLE link is not a JSON command bridge.
-  // Do not send guessed packets to the hub.
-  log('Control command not sent: motor/sensor protocol bridge is not configured');
+
+const CONTROLLER_SLOT=0;
+let controllerReady=false, maxPacketSize=20, maxChunkSize=960;
+let receiveBuffer=[], responseWaiters=[], commandQueue=Promise.resolve();
+let tunnelText='';
+const delay=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+function cobsEncode(data){
+ const out=[255];let codeIndex=0,block=1;
+ for(const byte of data){
+  const b=byte&255;
+  if(b>2){out.push(b);block++;}
+  if(b<=2||block>84){
+   if(b<=2)out[codeIndex]=b*84+block+2;
+   codeIndex=out.length;out.push(255);block=1;
+  }
+ }
+ out[codeIndex]=block+2;
+ return Uint8Array.from(out);
 }
+function frameMessage(raw){
+ const encoded=cobsEncode(raw),out=new Uint8Array(encoded.length+2);
+ out[0]=1;
+ for(let i=0;i<encoded.length;i++)out[i+1]=encoded[i]^3;
+ out[out.length-1]=2;
+ return out;
+}
+function unframeMessage(frame){
+ if(frame.length<3)return null;
+ const start=frame[0]===1?1:0,end=frame[frame.length-1]===2?frame.length-1:frame.length;
+ const encoded=new Uint8Array(end-start);
+ for(let i=start;i<end;i++)encoded[i-start]=frame[i]^3;
+ if(!encoded.length)return null;
+ const out=[];let state=decodeCode(encoded[0]);let value=state[0],block=state[1];
+ for(let i=1;i<encoded.length;i++){
+  block--;
+  if(block>0){out.push(encoded[i]);continue;}
+  if(value!==-1)out.push(value);
+  state=decodeCode(encoded[i]);value=state[0];block=state[1];
+ }
+ return Uint8Array.from(out);
+}
+function decodeCode(code){
+ if(code===255)return [-1,85];
+ const div=code-2;let value=Math.floor(div/84),block=div%84;
+ if(block===0){block=84;value--;}
+ return [value,block];
+}
+const crcTable=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n>>>0;for(let k=0;k<8;k++)c=(c&1)?(0xEDB88320^(c>>>1)):(c>>>1);t[n]=c>>>0;}return t;})();
+function crc32(data,seed=0){
+ const padded=new Uint8Array(Math.ceil(data.length/4)*4);padded.set(data);
+ let state=(seed^0xFFFFFFFF)>>>0;
+ for(const b of padded)state=((state>>>8)^crcTable[(state^b)&255])>>>0;
+ return (state^0xFFFFFFFF)>>>0;
+}
+function le32(n){return Uint8Array.from([n&255,(n>>>8)&255,(n>>>16)&255,(n>>>24)&255]);}
+async function writeRawMessage(raw){
+ if(!rx)throw new Error('Bluetooth write characteristic is not ready.');
+ const frame=frameMessage(raw);
+ for(let offset=0;offset<frame.length;offset+=maxPacketSize){
+  await rx.writeValueWithoutResponse(frame.slice(offset,Math.min(offset+maxPacketSize,frame.length)));
+ }
+}
+function waitForResponse(id,timeout=6000){
+ return new Promise((resolve,reject)=>{
+  const item={id,resolve,reject,timer:setTimeout(()=>{responseWaiters=responseWaiters.filter(x=>x!==item);reject(new Error('Timed out waiting for hub response 0x'+id.toString(16)))},timeout)};
+  responseWaiters.push(item);
+ });
+}
+function deliverResponse(raw){
+ if(!raw?.length)return;
+ const id=raw[0],index=responseWaiters.findIndex(w=>w.id===id);
+ if(index>=0){const w=responseWaiters.splice(index,1)[0];clearTimeout(w.timer);w.resolve(raw);}
+}
+async function sendTunnelObject(obj){
+ const payload=new TextEncoder().encode(JSON.stringify(obj)+'\n');
+ const raw=new Uint8Array(3+payload.length);raw[0]=0x32;raw[1]=payload.length&255;raw[2]=(payload.length>>8)&255;raw.set(payload,3);
+ await writeRawMessage(raw);
+}
+function sendCommand(obj){
+ if(!controllerReady){log('Controller is not ready; command skipped.');return;}
+ const port=typeof obj.port==='number'?['A','B','C','D','E','F'][obj.port]:obj.port;
+ const command={...obj,port};
+ if(command.cmd==='motor.run')command.mode='power';
+ commandQueue=commandQueue.then(()=>sendTunnelObject(command)).catch(e=>log('Command error: '+e.message));
+}
+function handleTunnel(raw){
+ if(raw.length<3)return;
+ const size=raw[1]|(raw[2]<<8);
+ const payload=new TextDecoder().decode(raw.slice(3,3+size));
+ tunnelText+=payload;
+ let nl;
+ while((nl=tunnelText.indexOf('\n'))>=0){
+  const line=tunnelText.slice(0,nl).trim();tunnelText=tunnelText.slice(nl+1);
+  if(!line)continue;
+  try{
+   const obj=JSON.parse(line);
+   if(obj.event==='capability'){controllerReady=true;log('Hub controller is ready. Motors and sensor can now be tested.');status('Controller ready',true);$('distanceState').textContent='Starting sensor…';sendCommand({cmd:'sensor.subscribe',port:'F',type:'distance',interval:200,mode:'interval'});}
+   else if(obj.event==='sensor'&&obj.port==='F'&&obj.type==='distance'){
+    const mm=Number(obj.value);if(Number.isFinite(mm)&&mm>=0)showDistance(mm/10);
+   }else if(obj.event==='error')log('Hub error '+obj.code+': '+obj.message);
+   else if(obj.event==='pong'){}
+   else log('Hub: '+line.slice(0,150));
+  }catch(e){log('Could not read hub message: '+line.slice(0,100));}
+ }
+}
+function handleHubData(bytes){
+ for(const b of bytes){
+  receiveBuffer.push(b);
+  if(receiveBuffer.length>20000)receiveBuffer=receiveBuffer.slice(-10000);
+  if(b===2){
+   const raw=unframeMessage(Uint8Array.from(receiveBuffer));receiveBuffer=[];
+   if(!raw?.length)continue;
+   if(raw[0]===0x01)deliverResponse(raw);
+   else if(raw[0]===0x32)handleTunnel(raw);
+   else if([0x0D,0x11,0x1F,0x47].includes(raw[0]))deliverResponse(raw);
+   else log('Hub protocol message 0x'+raw[0].toString(16));
+  }
+ }
+}
+async function installController(){
+ controllerReady=false;status('Reading hub info…',true);
+ log('Requesting SPIKE Prime protocol information…');
+ const infoPromise=waitForResponse(0x01,8000);
+ await writeRawMessage(Uint8Array.from([0x00]));
+ const info=await infoPromise;
+ if(info.length<17)throw new Error('Hub information response was incomplete.');
+ maxPacketSize=info[9]|(info[10]<<8);
+ maxChunkSize=info[13]|(info[14]<<8);
+ if(!maxPacketSize||!maxChunkSize)throw new Error('Hub returned invalid BLE upload limits.');
+ log('Hub firmware '+info[5]+'.'+info[6]+'.'+(info[7]|(info[8]<<8))+'; upload chunk '+maxChunkSize+' bytes.');
+ status('Installing controller…',true);
+ const response=await fetch('./hub_controller.py?version=1',{cache:'no-store'});
+ if(!response.ok)throw new Error('Could not load hub_controller.py ('+response.status+').');
+ const program=new TextEncoder().encode(await response.text());
+ if(program.length<1000)throw new Error('Controller program file looks incomplete.');
+ log('Installing hub controller ('+program.length+' bytes)…');
+ await writeRawMessage(Uint8Array.from([0x46,CONTROLLER_SLOT]));
+ await delay(250);
+ const name=new TextEncoder().encode('program.py');
+ const start=new Uint8Array(1+name.length+1+1+4);
+ let p=0;start[p++]=0x0C;start.set(name,p);p+=name.length;start[p++]=0;start[p++]=CONTROLLER_SLOT;start.set(le32(crc32(program)),p);
+ const startAck=waitForResponse(0x0D,8000);await writeRawMessage(start);const ack=await startAck;
+ if(ack[1]!==0)throw new Error('Hub rejected the controller upload request.');
+ let running=0,chunkNo=0;
+ for(let offset=0;offset<program.length;offset+=maxChunkSize){
+  const chunk=program.slice(offset,Math.min(offset+maxChunkSize,program.length));
+  running=crc32(chunk,running);
+  const raw=new Uint8Array(7+chunk.length);raw[0]=0x10;raw.set(le32(running),1);raw[5]=chunk.length&255;raw[6]=(chunk.length>>8)&255;raw.set(chunk,7);
+  const chunkAck=waitForResponse(0x11,10000);await writeRawMessage(raw);const result=await chunkAck;
+  if(result[1]!==0)throw new Error('Hub rejected upload chunk '+(chunkNo+1)+'.');
+  chunkNo++;if(chunkNo%10===0)log('Uploaded '+Math.min(offset+chunk.length,program.length)+' / '+program.length+' bytes.');
+ }
+ const executeAck=waitForResponse(0x1F,8000);await writeRawMessage(Uint8Array.from([0x1E,0x00,CONTROLLER_SLOT]));const executed=await executeAck;
+ if(executed[1]!==0)throw new Error('Hub could not start the controller program.');
+ status('Waiting for controller…',true);
+ await new Promise((resolve,reject)=>{
+  const check=setInterval(()=>{if(controllerReady){clearInterval(check);clearTimeout(timeout);resolve();}},100);
+  const timeout=setTimeout(()=>{clearInterval(check);reject(new Error('The program uploaded, but the hub did not announce that its controller started.'))},7000);
+ });
+}
+
 const DRIVE_PORT=1; // SPIKE Prime port B (A=0, B=1, ... F=5)
 const STEER_PORT=3; // SPIKE Prime port D
 let lastDrive=null,lastSteer=null;
@@ -115,7 +271,7 @@ function setMotor(port,power,previous){
  if(power===previous)return previous;
  if(!rx)return power;
  if(power===0)sendCommand({cmd:'motor.stop',port,stop_action:'brake'});
- else sendCommand({cmd:'motor.run',port,speed:power});
+ else sendCommand({cmd:'motor.run',port,speed:power,mode:'power'});
  return power;
 }
 function drive(){
@@ -147,83 +303,46 @@ function showDistance(value){
  $('distanceBar').style.width=Math.min(100,n/250*100)+'%';
  lastSensorAt=Date.now();
 }
-function handleHubData(bytes){
-  // SPIKE Prime sends structured binary protocol messages, not plain JSON.
-  // Keep raw notification activity visible without pretending it is a distance reading.
-  log('Received '+bytes.length+' bytes from hub');
+function processHubBytes(bytes){
+ for(const b of bytes){
+  receiveBuffer.push(b);
+  if(receiveBuffer.length>20000)receiveBuffer=receiveBuffer.slice(-10000);
+  if(b===2){
+   const raw=unframeMessage(Uint8Array.from(receiveBuffer));receiveBuffer=[];
+   if(!raw?.length)continue;
+   if(raw[0]===0x01||[0x0D,0x11,0x1F,0x47].includes(raw[0]))deliverResponse(raw);
+   else if(raw[0]===0x32)handleTunnel(raw);
+   else log('Hub protocol message 0x'+raw[0].toString(16));
+  }
+ }
 }
 async function connect(){
-  let stage='starting';
-  if(!window.isSecureContext){
-    log('This page is not in a secure context. Open it from an HTTPS website (or localhost) to use Bluetooth.');
-    return;
-  }
-  if(!navigator.bluetooth){
-    log('Web Bluetooth is unavailable. Use Chrome on Chromebook, turn Bluetooth on in ChromeOS settings, and open this page over HTTPS or localhost.');
-    return;
-  }
-  try{
-    $('connect').disabled=true;
-    $('connect').textContent='Choose hub…';
-    log('Opening Chrome Bluetooth picker…');
-    stage='Opening Bluetooth picker';
-    device=await navigator.bluetooth.requestDevice({
-      // Some ChromeOS / hub firmware combinations do not expose the service
-      // UUID consistently in the advertisement. Let the user choose the hub
-      // by its displayed name, then request access to LEGO's SPIKE service.
-      acceptAllDevices:true,
-      optionalServices:[SERVICE]
-    });
-    if(!device){ throw new Error('No Bluetooth device was selected.'); }
-    log('Selected Bluetooth device: '+(device.name||'(unnamed device)')); 
-    device.addEventListener('gattserverdisconnected',()=>{
-      stopAll(false);
-      rx=null;tx=null;server=null;
-      status('Disconnected');
-      $('deviceName').textContent='—';
-      $('connect').textContent='Connect hub ↗';
-      $('connect').disabled=false;
-      $('disconnect').disabled=true;
-      $('distanceState').textContent='Not connected';
-      log('Bluetooth link disconnected');
-    });
-    $('connect').textContent='Connecting…';
-    stage='Connecting to Firefly';
-    server=await device.gatt.connect();
-    stage='Finding SPIKE service';
-    const service=await server.getPrimaryService(SERVICE);
-    stage='Starting Bluetooth notifications';
-    rx=await service.getCharacteristic(RX);
-    tx=await service.getCharacteristic(TX);
-    await tx.startNotifications();
-    tx.addEventListener('characteristicvaluechanged',e=>{
-      const view=e.target.value;
-      handleHubData(new Uint8Array(view.buffer,view.byteOffset,view.byteLength));
-log('LEGO InfoRequest sent');
-    });
-    rx.writeValueWithoutResponse(
-  new Uint8Array([0x00, 0x00, 0x02])
-).then(() => log('LEGO InfoRequest sent'))
- .catch(err => log('InfoRequest error: ' + err.message));
-log('LEGO InfoRequest sent');
-    $('deviceName').textContent=device.name||'SPIKE Prime Hub';
-    status('BLE connected',true);
-    $('connect').textContent='Connected ✓';
-    $('distanceState').textContent='Connected · awaiting sensor protocol';
-    log('Connected to '+(device.name||'SPIKE Prime Hub')+'; RX/TX characteristics ready');
-    log('Bluetooth connection is established. Motor and sensor commands need a compatible SPIKE protocol implementation.');
-  }catch(e){
-    const msg=e?.message||String(e);
-    log('Connection failed at '+stage+': '+msg);
-    if(e?.name==='NotFoundError') log('No device selected or no device was found. Wake the hub and make its Bluetooth button flash blue, then try again.');
-    if(e?.name==='SecurityError') log('Bluetooth permission blocked. Check Chrome site permissions and use HTTPS.');
-    if(e?.name==='NotSupportedError') log('The selected device does not expose the SPIKE Prime BLE service. Select the LEGO SPIKE Prime hub, not another Bluetooth device.');
-    status('Not connected');
-    $('connect').textContent='Connect hub ↗';
-    $('connect').disabled=false;
-    $('disconnect').disabled=true;
-    rx=null;tx=null;server=null;
-  }
+ let stage='starting';
+ if(!window.isSecureContext||!navigator.bluetooth){log('Open this HTTPS page in Chrome on Chromebook with Bluetooth enabled.');return;}
+ try{
+  $('connect').disabled=true;$('connect').textContent='Choose hub…';log('Opening Chrome Bluetooth picker…');
+  device=await navigator.bluetooth.requestDevice({acceptAllDevices:true,optionalServices:[SERVICE]});
+  if(!device)throw new Error('No Bluetooth device was selected.');
+  log('Selected '+(device.name||'SPIKE Prime Hub')+'.');
+  device.addEventListener('gattserverdisconnected',()=>{
+   controllerReady=false;stopAll(false);rx=null;tx=null;server=null;receiveBuffer=[];responseWaiters.forEach(w=>{clearTimeout(w.timer);w.reject(new Error('Bluetooth disconnected'));});responseWaiters=[];
+   status('Disconnected');$('deviceName').textContent='—';$('connect').textContent='Connect hub ↗';$('connect').disabled=false;$('disconnect').disabled=true;$('distanceState').textContent='Not connected';log('Bluetooth link disconnected');
+  });
+  stage='connecting';server=await device.gatt.connect();
+  stage='finding SPIKE service';const service=await server.getPrimaryService(SERVICE);
+  rx=await service.getCharacteristic(RX);tx=await service.getCharacteristic(TX);
+  stage='starting notifications';await tx.startNotifications();
+  tx.addEventListener('characteristicvaluechanged',e=>{const v=e.target.value;processHubBytes(new Uint8Array(v.buffer,v.byteOffset,v.byteLength));});
+  $('deviceName').textContent=device.name||'SPIKE Prime Hub';status('BLE connected',true);$('connect').textContent='Connected ✓';$('disconnect').disabled=false;
+  log('Bluetooth link established. Preparing controller installation…');
+  await installController();
+  $('distanceState').textContent='Waiting for Port F sensor';
+  log('Ready! W/S = Port B, A/D = Port D, Space = stop.');
+ }catch(e){
+  controllerReady=false;const msg=e?.message||String(e);log('Setup failed at '+stage+': '+msg);
+  status('Not ready');$('connect').textContent='Connect hub ↗';$('connect').disabled=false;$('disconnect').disabled=!device?.gatt?.connected;
+  if(!device?.gatt?.connected){rx=null;tx=null;server=null;}
+ }
 }
 $('connect').addEventListener('click',connect);
 $('disconnect').addEventListener('click',()=>{
