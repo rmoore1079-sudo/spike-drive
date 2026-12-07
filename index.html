@@ -167,6 +167,27 @@ main{max-width:1450px;padding:22px 26px 42px}
  .panel{padding:16px}
 }
 
+
+/* Actual panel layout: every panel is a direct grid item */
+.grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:16px;align-items:stretch}
+.grid>.drive{grid-column:span 7;grid-row:span 2;min-height:100%;display:flex;flex-direction:column}
+.grid>.panel:nth-child(2),.grid>.panel:nth-child(3),.grid>.panel:nth-child(4){grid-column:span 5;min-width:0}
+.grid>.panel:nth-child(5){grid-column:span 7;min-width:0}
+.grid>.panel:nth-child(6){grid-column:1/-1;min-width:0}
+.grid>.drive .drivebody{flex:1}
+.grid>.panel:nth-child(6) .log{height:110px}
+@media(max-width:1000px){
+ .grid{grid-template-columns:repeat(6,minmax(0,1fr))}
+ .grid>.drive{grid-column:1/-1;grid-row:auto;min-height:0}
+ .grid>.panel:nth-child(2),.grid>.panel:nth-child(3),.grid>.panel:nth-child(4),.grid>.panel:nth-child(5){grid-column:span 3}
+ .grid>.panel:nth-child(6){grid-column:1/-1}
+}
+@media(max-width:650px){
+ .grid{grid-template-columns:minmax(0,1fr)}
+ .grid>.drive,.grid>.panel:nth-child(n){grid-column:1/-1;grid-row:auto}
+ .grid>.drive .drivebody{grid-template-columns:1fr}
+}
+
 </style>
 </head>
 <body>
@@ -206,7 +227,7 @@ main{max-width:1450px;padding:22px 26px 42px}
         </div>
       </div>
     </div>
-    <div class="rightcol">
+    
       <div class="panel">
         <div class="panelhead"><h2>Hub connection</h2><span class="tag">BLE</span></div>
         <div class="statrow"><div class="stat"><label>Device</label><strong id="deviceName">—</strong></div><div class="stat"><label>Link</label><strong id="linkState">Offline</strong></div></div>
@@ -243,7 +264,6 @@ main{max-width:1450px;padding:22px 26px 42px}
         <div class="panelhead"><h2>Activity</h2><span class="tag">LIVE LOG</span></div>
         <div class="log" id="log">Ready. Connect your hub to begin.</div>
       </div>
-    </div>
   </section>
   <div class="notice"><b>Connection help:</b> Turn on Bluetooth in ChromeOS settings. On the hub, the connection button should flash blue (waiting to connect); a solid blue light means it is already connected to another device. Close the SPIKE app on other devices, then try again. Open this page over HTTPS or localhost. <br><br><b>Morse note:</b> Beeps play through your Chromebook speaker, not the Firefly hub speaker.</div>
   <div class="foot">Port B: W = forward, S = backward. Port D: A = left, D = right. Release a key to stop that motor; Space stops both.</div>
