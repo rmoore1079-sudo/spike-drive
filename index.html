@@ -307,7 +307,7 @@ async function connect(){
  if(!window.isSecureContext||!navigator.bluetooth){log('Open this HTTPS page in Chrome on Chromebook with Bluetooth enabled.');return;}
  try{
   $('connect').disabled=true;$('connect').textContent='Choose hub…';log('Opening Chrome Bluetooth picker…');
-  device=await navigator.bluetooth.requestDevice({filters:[{services:[SERVICE]}],optionalServices:[SERVICE]});
+  device=await navigator.bluetooth.requestDevice({acceptAllDevices:true,optionalServices:[SERVICE]});
   if(!device)throw new Error('No Bluetooth device was selected.');
   log('Selected '+(device.name||'SPIKE Prime Hub')+'.');
   device.addEventListener('gattserverdisconnected',()=>{
