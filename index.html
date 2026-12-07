@@ -2,19 +2,26 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">\n<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">\n<meta http-equiv="Pragma" content="no-cache">\n<meta http-equiv="Expires" content="0">
-<title>SPIKE Drive — Bluetooth Remote</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SPIKE Drive — Firefly Control Deck</title>
 <style>
 :root{color-scheme:dark;--bg:#080d18;--panel:#111b2c;--panel2:#17243a;--line:#283954;--muted:#9aaac2;--ink:#f3f7ff;--cyan:#61e4e8;--blue:#7194ff;--green:#b7f36b;--red:#ff7385}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 12% -8%,#1b4260 0,transparent 38%),radial-gradient(ellipse at 95% 12%,#202b59 0,transparent 30%),var(--bg);color:var(--ink);font:15px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif}
 main{max-width:1120px;margin:auto;padding:26px 18px 42px}.top{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:22px}.brand{display:flex;align-items:center;gap:13px}.logo{width:48px;height:48px;border-radius:16px;display:grid;place-items:center;background:linear-gradient(135deg,var(--cyan),var(--blue));color:#081321;font-size:25px;font-weight:1000;box-shadow:0 8px 28px #61e4e833}.eyebrow{font-size:10px;letter-spacing:2px;color:var(--cyan);font-weight:800}.brand h1{font-size:22px;letter-spacing:-.6px;margin:0}.sub{color:var(--muted);font-size:12px}.topright{display:flex;gap:9px;align-items:center;flex-wrap:wrap}.pill{border:1px solid var(--line);background:#111b2cbb;border-radius:99px;padding:9px 13px;color:var(--muted);font-size:12px;display:flex;align-items:center;gap:8px}.dot{width:8px;height:8px;border-radius:50%;background:#74839a}.dot.on{background:var(--green);box-shadow:0 0 12px #b7f36b88}.btn{border:0;border-radius:12px;padding:11px 16px;background:linear-gradient(135deg,var(--cyan),#83b9ff);color:#071321;font-weight:850;cursor:pointer;box-shadow:0 7px 22px #61e4e822}.btn:disabled{opacity:.45;cursor:not-allowed}.btn.secondary{background:#202f49;color:var(--ink);border:1px solid var(--line);box-shadow:none}.grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(285px,.85fr);gap:16px}.panel{background:linear-gradient(145deg,#152238f2,#0f1929f2);border:1px solid var(--line);border-radius:22px;padding:20px;box-shadow:0 18px 50px #0003}.panelhead{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px}.panel h2{font-size:14px;margin:0;letter-spacing:.2px}.tag{font-size:10px;color:var(--cyan);border:1px solid #61e4e844;background:#61e4e80d;padding:5px 8px;border-radius:99px;letter-spacing:1px;font-weight:800}.drive{min-height:400px}.drivebody{display:grid;grid-template-columns:1fr minmax(155px,.75fr);gap:16px;align-items:center}.pad{width:min(100%,310px);margin:auto;display:grid;grid-template-columns:repeat(3,1fr);gap:9px;aspect-ratio:1}.key{border:1px solid #334764;background:linear-gradient(145deg,#243651,#17253a);border-radius:18px;color:#eaf3ff;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:70px;box-shadow:inset 0 1px #ffffff0d,0 8px 18px #0003;user-select:none}.key strong{font-size:23px;line-height:1.1}.key small{font-size:9px;color:#a8bad4;letter-spacing:1px;margin-top:5px}.key.active{background:linear-gradient(145deg,#236b79,#3157a3);border-color:var(--cyan);box-shadow:0 0 22px #61e4e844,inset 0 1px #ffffff33;transform:translateY(1px)}.key.blank{visibility:hidden}.stopkey{background:linear-gradient(145deg,#51283b,#2b1b2b);border-color:#754055}.stopkey strong{font-size:15px;color:#ffb0bb}.speedbox{background:#0b1422;border:1px solid var(--line);border-radius:17px;padding:16px}.speednum{font-size:38px;font-weight:900;letter-spacing:-2px}.speednum span{font-size:14px;color:var(--muted);letter-spacing:0}.range{width:100%;accent-color:var(--cyan);margin:14px 0}.hint{font-size:11px;color:var(--muted)}.keylist{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}.kbd{font-size:11px;padding:4px 7px;border-radius:6px;background:#26364f;border:1px solid #3a4c69;color:#eaf3ff;font-weight:800}.rightcol{display:grid;gap:16px;align-content:start}.statrow{display:grid;grid-template-columns:1fr 1fr;gap:9px}.stat{padding:12px;border-radius:14px;background:#0b1422;border:1px solid var(--line)}.stat label{display:block;color:var(--muted);font-size:10px;text-transform:uppercase;letter-spacing:1px}.stat strong{font-size:17px;display:block;margin-top:4px}.fields{display:grid;grid-template-columns:1fr 1fr;gap:10px}.field label{display:block;font-size:11px;color:var(--muted);margin-bottom:6px}.field select{width:100%;padding:10px;background:#0b1422;border:1px solid var(--line);color:var(--ink);border-radius:10px}.log{height:92px;overflow:auto;background:#080f1b;border:1px solid var(--line);border-radius:12px;padding:10px;font:11px/1.6 ui-monospace,monospace;color:#a9bdd6}.notice{margin-top:16px;padding:13px 15px;border:1px solid #78633c;background:#30271877;border-radius:14px;color:#e8d7b4;font-size:12px}.notice b{color:#ffe2a0}.foot{margin-top:16px;color:#8293ad;font-size:10px;text-align:center}.hidden{display:none}
 @media(max-width:780px){.grid{grid-template-columns:1fr}.drivebody{grid-template-columns:1fr}.pad{width:min(100%,280px)}.drive{min-height:unset}}
+
+/* refreshed control-deck styling */
+body{background:radial-gradient(ellipse at 0% 0%,#17465a 0,transparent 42%),radial-gradient(ellipse at 100% 5%,#30306a 0,transparent 34%),#070b14}
+.panel{background:linear-gradient(145deg,#182943f5,#0c1525f5);border-color:#304967;box-shadow:0 20px 60px #0005}
+.logo{border-radius:14px;transform:rotate(-4deg)}
+.btn{transition:transform .15s,filter .15s}.btn:hover{filter:brightness(1.12);transform:translateY(-1px)}
+.key{touch-action:none}
 </style>
 </head>
 <body>
 <main>
   <header class="top">
-    <div class="brand"><div class="logo">S</div><div><div class="eyebrow">LEGO SPIKE PRIME</div><h1>SPIKE Drive</h1><div class="sub">Bluetooth remote control · Chromebook edition</div></div></div>
+    <div class="brand"><div class="logo">⚡</div><div><div class="eyebrow">FIREFLY // SPIKE PRIME</div><h1>SPIKE Drive</h1><div class="sub">Control deck · Drive, steer & voice</div></div></div>
     <div class="topright"><div class="pill"><i class="dot" id="dot"></i><span id="status">Not connected</span></div><button class="btn" id="connect">Connect hub ↗</button><button class="btn secondary" id="disconnect" disabled>Disconnect</button></div>
   </header>
   <section class="grid">
@@ -60,15 +67,25 @@ main{max-width:1120px;margin:auto;padding:26px 18px 42px}.top{display:flex;justi
         <div class="hint" style="margin-top:9px">Live reading from the SPIKE Prime distance sensor plugged into port F.</div>
       </div>
       <div class="panel">
+        <div class="panelhead"><h2>Message voice</h2><span class="tag">CHROMEBOOK SPEAKS</span></div>
+        <div class="hint">Type a message and press Speak. Your Chromebook will read it aloud; the Firefly hub itself cannot produce spoken words.</div>
+        <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">
+          <input id="messageInput" type="text" maxlength="240" placeholder="Type something for the voice…" style="flex:1;min-width:150px;padding:12px;background:#0b1422;border:1px solid var(--line);color:var(--ink);border-radius:10px;font:inherit">
+          <button class="btn" id="speakButton" type="button">Speak aloud</button>
+        </div>
+        <div class="hint" style="margin-top:9px">Last message: <strong id="lastMessage" style="color:var(--ink)">Nothing yet</strong></div>
+      </div>
+      <div class="panel">
         <div class="panelhead"><h2>Activity</h2><span class="tag">LIVE LOG</span></div>
         <div class="log" id="log">Ready. Connect your hub to begin.</div>
       </div>
     </div>
   </section>
-  <div class="notice"><b>Connection:</b> Connect Firefly here. SPIKE Drive will install its motor and sensor controller over Bluetooth automatically. Keep the wheels off the ground for the first low-speed test.</div>
+  <div class="notice"><b>Connection help:</b> Turn on Bluetooth in ChromeOS settings. On the hub, the connection button should flash blue (waiting to connect); a solid blue light means it is already connected to another device. Close the SPIKE app on other devices, then try again. Open this page over HTTPS or localhost. <br><br><b>Voice note:</b> The Chromebook speaks typed messages. Firefly’s built-in speaker can play tones, not human speech.</div>
   <div class="foot">Port B: W = forward, S = backward. Port D: A = left, D = right. Release a key to stop that motor; Space stops both.</div>
 </main>
 <script>
+
 const SERVICE='0000fd02-0000-1000-8000-00805f9b34fb';
 const RX='0000fd02-0001-1000-8000-00805f9b34fb';
 const TX='0000fd02-0002-1000-8000-00805f9b34fb';
@@ -336,9 +353,24 @@ async function connect(){
  }
 }
 $('connect').addEventListener('click',connect);
+function speakTypedMessage(){
+ const field=$('messageInput'), value=field.value.trim();
+ if(!value){log('Type a message first.');return;}
+ if(!('speechSynthesis' in window)){log('Speech is not supported in this browser.');return;}
+ window.speechSynthesis.cancel();
+ const utterance=new SpeechSynthesisUtterance(value);
+ utterance.rate=0.95; utterance.pitch=1;
+ utterance.onstart=()=>log('Chromebook speaking: '+value);
+ utterance.onerror=e=>log('Speech error: '+e.error);
+ window.speechSynthesis.speak(utterance);
+ $('lastMessage').textContent=value;
+}
+$('speakButton').addEventListener('click',speakTypedMessage);
+$('messageInput').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();speakTypedMessage();}});
 $('disconnect').addEventListener('click',()=>{
   if(device?.gatt?.connected) device.gatt.disconnect();
   else resetConnection('Disconnected');
 });
+
 </script>
 </body></html>
