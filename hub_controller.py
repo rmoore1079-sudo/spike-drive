@@ -668,9 +668,12 @@ def _handle_motor(cmd, obj, req_id):
                 # raw_speed is -100..+100 percent duty cycle
                 power_pct = max(-100, min(100, raw_speed))
                 attempts = [
+                    # SPIKE Prime 3.x exposes direct PWM control as set_duty_cycle.
+                    lambda: motor.set_duty_cycle(p, power_pct * 100),
+                    # Compatibility fallbacks for other SPIKE firmware variants.
                     lambda: motor.start_at_power(p, power_pct),
                     lambda: motor.run(p, power_pct, mode=getattr(motor, 'POWER', 1)),
-                    # Last resort: scale to velocity range (approximate)
+                    # Last resort: scale to velocity range (approximate).
                     lambda: motor.run(p, power_pct * 11),
                 ]
                 for attempt in attempts:
