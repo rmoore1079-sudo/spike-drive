@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1">\n<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">\n<meta http-equiv="Pragma" content="no-cache">\n<meta http-equiv="Expires" content="0">
 <title>SPIKE Drive — Bluetooth Remote</title>
 <style>
 :root{color-scheme:dark;--bg:#080d18;--panel:#111b2c;--panel2:#17243a;--line:#283954;--muted:#9aaac2;--ink:#f3f7ff;--cyan:#61e4e8;--blue:#7194ff;--green:#b7f36b;--red:#ff7385}
@@ -319,7 +319,7 @@ async function connect(){
    let found=[];try{found=(await server.getPrimaryServices()).map(s=>s.uuid);}catch(listError){}
    const selected=device.name||'Unnamed Bluetooth device';
    const services=found.length?found.join(', '):'Chrome did not expose any primary service UUIDs';
-   throw new Error('Selected "'+selected+'", but it does not expose the SPIKE Prime service ('+SERVICE+'). Services visible to this page: '+services+'. Choose Firefly in the Bluetooth picker. If Firefly itself was selected, the hub is not currently exposing its SPIKE BLE service.');
+   throw new Error('SPIKE DRIVE DIAGNOSTIC v2 — Selected device: '+selected+'. SPIKE service '+SERVICE+' is unavailable. Services visible to this page: '+services+'. If the selected device is Firefly, the hub is not exposing its SPIKE BLE service.');
   }
   rx=await service.getCharacteristic(RX);tx=await service.getCharacteristic(TX);
   stage='starting notifications';await tx.startNotifications();
