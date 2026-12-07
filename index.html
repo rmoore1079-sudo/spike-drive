@@ -67,13 +67,16 @@ body{background:radial-gradient(ellipse at 0% 0%,#17465a 0,transparent 42%),radi
         <div class="hint" style="margin-top:9px">Live reading from the SPIKE Prime distance sensor plugged into port F.</div>
       </div>
       <div class="panel">
-        <div class="panelhead"><h2>Message voice</h2><span class="tag">CHROMEBOOK SPEAKS</span></div>
-        <div class="hint">Type a message and press Speak. Your Chromebook will read it aloud; the Firefly hub itself cannot produce spoken words.</div>
+        <div class="panelhead"><h2>Morse code transmitter</h2><span class="tag">AUDIO SIGNAL</span></div>
+        <div class="hint">Type a message and press Play Morse. Your Chromebook speaker will transmit it as short and long beeps.</div>
         <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">
-          <input id="messageInput" type="text" maxlength="240" placeholder="Type something for the voice…" style="flex:1;min-width:150px;padding:12px;background:#0b1422;border:1px solid var(--line);color:var(--ink);border-radius:10px;font:inherit">
-          <button class="btn" id="speakButton" type="button">Speak aloud</button>
+          <input id="messageInput" type="text" maxlength="240" placeholder="Type a message to convert to Morse…" style="flex:1;min-width:150px;padding:12px;background:#0b1422;border:1px solid var(--line);color:var(--ink);border-radius:10px;font:inherit">
+          <button class="btn" id="speakButton" type="button">▶ Play Morse</button>
+          <button class="btn secondary" id="stopMorseButton" type="button">Stop</button>
         </div>
-        <div class="hint" style="margin-top:9px">Last message: <strong id="lastMessage" style="color:var(--ink)">Nothing yet</strong></div>
+        <div class="hint" style="margin-top:9px">Morse code:</div>
+        <div id="morseOutput" style="min-height:48px;max-height:110px;overflow:auto;margin-top:5px;padding:10px;background:#080f1b;border:1px solid var(--line);border-radius:10px;color:var(--cyan);font:12px/1.7 ui-monospace,monospace;overflow-wrap:anywhere">Your Morse code will appear here.</div>
+        <div class="hint" style="margin-top:8px">Dot = short beep · Dash = long beep · Space = pause between words.</div>
       </div>
       <div class="panel">
         <div class="panelhead"><h2>Activity</h2><span class="tag">LIVE LOG</span></div>
@@ -81,7 +84,7 @@ body{background:radial-gradient(ellipse at 0% 0%,#17465a 0,transparent 42%),radi
       </div>
     </div>
   </section>
-  <div class="notice"><b>Connection help:</b> Turn on Bluetooth in ChromeOS settings. On the hub, the connection button should flash blue (waiting to connect); a solid blue light means it is already connected to another device. Close the SPIKE app on other devices, then try again. Open this page over HTTPS or localhost. <br><br><b>Voice note:</b> The Chromebook speaks typed messages. Firefly’s built-in speaker can play tones, not human speech.</div>
+  <div class="notice"><b>Connection help:</b> Turn on Bluetooth in ChromeOS settings. On the hub, the connection button should flash blue (waiting to connect); a solid blue light means it is already connected to another device. Close the SPIKE app on other devices, then try again. Open this page over HTTPS or localhost. <br><br><b>Morse note:</b> Beeps play through your Chromebook speaker, not the Firefly hub speaker.</div>
   <div class="foot">Port B: W = forward, S = backward. Port D: A = left, D = right. Release a key to stop that motor; Space stops both.</div>
 </main>
 <script>
@@ -353,20 +356,70 @@ async function connect(){
  }
 }
 $('connect').addEventListener('click',connect);
-function speakTypedMessage(){
- const field=$('messageInput'), value=field.value.trim();
- if(!value){log('Type a message first.');return;}
- if(!('speechSynthesis' in window)){log('Speech is not supported in this browser.');return;}
- window.speechSynthesis.cancel();
- const utterance=new SpeechSynthesisUtterance(value);
- utterance.rate=0.95; utterance.pitch=1;
- utterance.onstart=()=>log('Chromebook speaking: '+value);
- utterance.onerror=e=>log('Speech error: '+e.error);
- window.speechSynthesis.speak(utterance);
- $('lastMessage').textContent=value;
+const MORSE={
+ A:'.-',B:'-...',C:'-.-.',D:'-..',E:'.',F:'..-.',G:'--.',H:'....',I:'..',J:'.---',
+ K:'-.-',L:'.-..',M:'--',N:'-.',O:'---',P:'.--.',Q:'--.-',R:'.-.',S:'...',T:'-',
+ U:'..-',V:'...-',W:'.--',X:'-..-',Y:'-.--',Z:'--..',
+ '0':'-----','1':'.----','2':'..---','3':'...--','4':'....-','5':'.....',
+ '6':'-....','7':'--...','8':'---..','9':'----.',
+ '.':'.-.-.-',',':'--..--','?':'..--..',"'":'.----.','!':'-.-.--','/':'-..-.',
+ '(':'-.--.',')':'-.--.-','&':'.-... ',':':'---...',';':'-.-.-.','=':'-...-',
+ '+':'.-.-.','-':'-....-','_':'..--.-','"':'.-..-.','
+$('disconnect').addEventListener('click',()=>{
+  if(device?.gatt?.connected) device.gatt.disconnect();
+  else resetConnection('Disconnected');
+});
+
+</script>
+</body></html>
+:'...-..-','@':'.--.-.'
+};
+let morseContext=null,morseOscillator=null;
+function encodeMorse(value){
+ return value.toUpperCase().split('').map(ch=>ch===' '?' / ':(MORSE[ch]||'')).filter(Boolean).join(' ');
 }
-$('speakButton').addEventListener('click',speakTypedMessage);
-$('messageInput').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();speakTypedMessage();}});
+function stopMorse(){
+ if(morseOscillator){try{morseOscillator.stop();}catch(e){} morseOscillator=null;}
+ if(morseContext){morseContext.close().catch(()=>{});morseContext=null;}
+ $('speakButton').disabled=false;
+}
+async function playMorse(){
+ const value=$('messageInput').value.trim();
+ if(!value){log('Type a message first.');return;}
+ const code=encodeMorse(value);
+ if(!code){log('No supported letters or numbers found.');return;}
+ $('morseOutput').textContent=code;
+ stopMorse();
+ const AudioCtx=window.AudioContext||window.webkitAudioContext;
+ if(!AudioCtx){log('Audio playback is not supported in this browser.');return;}
+ try{
+  morseContext=new AudioCtx();await morseContext.resume();
+  const ctx=morseContext,osc=ctx.createOscillator(),gain=ctx.createGain();
+  morseOscillator=osc;osc.type='sine';osc.frequency.value=650;gain.gain.value=0;
+  osc.connect(gain);gain.connect(ctx.destination);
+  const unit=0.12;let t=ctx.currentTime+0.08;
+  for(let i=0;i<value.length;i++){
+   const ch=value[i].toUpperCase();
+   if(ch===' '){t+=7*unit;continue;}
+   const pattern=MORSE[ch];if(!pattern)continue;
+   for(let j=0;j<pattern.length;j++){
+    const duration=pattern[j]==='.'?unit:3*unit;
+    gain.gain.setValueAtTime(0.0001,t);
+    gain.gain.setValueAtTime(0.18,t+0.005);
+    gain.gain.setValueAtTime(0.0001,t+duration);
+    t+=duration+unit;
+   }
+   t+=2*unit;
+  }
+  osc.start();osc.stop(t+0.05);
+  $('speakButton').disabled=true;
+  log('Playing Morse code for: '+value);
+  osc.onended=()=>{if(morseOscillator===osc){morseOscillator=null;ctx.close().catch(()=>{});morseContext=null;$('speakButton').disabled=false;log('Morse playback finished.');}};
+ }catch(e){stopMorse();log('Morse audio error: '+e.message);}
+}
+$('speakButton').addEventListener('click',playMorse);
+$('stopMorseButton').addEventListener('click',()=>{stopMorse();log('Morse playback stopped.');});
+$('messageInput').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();playMorse();}});
 $('disconnect').addEventListener('click',()=>{
   if(device?.gatt?.connected) device.gatt.disconnect();
   else resetConnection('Disconnected');
