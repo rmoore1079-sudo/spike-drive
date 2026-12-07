@@ -1,78 +1,52 @@
 <!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>SPIKE Drive — Firefly Control Deck</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SPIKE Drive // Firefly</title>
 <style>
-:root{color-scheme:light;--bg:#e9edf1;--surface:#fff;--surface2:#f4f6f8;--line:#d6dde5;--muted:#697586;--ink:#17212d;--cyan:#ff7a22;--blue:#26394f;--lime:#27a36b;--red:#d94b58}
-*{box-sizing:border-box}
-body{margin:0;min-height:100vh;background:linear-gradient(135deg,#e8edf2,#f5f6f7 55%,#e3e8ed);color:var(--ink);font:14px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif}
-main{max-width:1480px;margin:auto;padding:22px 26px 40px}
-.top{display:flex;justify-content:space-between;align-items:center;gap:18px;margin-bottom:22px;padding:16px 20px;background:#17212d;color:#fff;border-radius:13px;box-shadow:0 8px 24px #18263822}
-.brand{display:flex;align-items:center;gap:13px}.logo{width:46px;height:46px;display:grid;place-items:center;border-radius:10px;background:#ff7a22;color:#17212d;font-size:25px;font-weight:1000;box-shadow:0 4px 14px #ff7a2255}
-.eyebrow{font-size:9px;font-weight:900;letter-spacing:2px;color:#ff9a59}.brand h1{margin:1px 0;font-size:23px;line-height:1.2;font-weight:950;letter-spacing:-.7px}.sub{font-size:11px;color:#b7c1cc}
-.topright{display:flex;align-items:center;gap:9px;flex-wrap:wrap}.pill{display:flex;align-items:center;gap:8px;padding:9px 12px;border:1px solid #526070;border-radius:8px;background:#222e3c;color:#eaf0f5;font-size:11px}.dot{width:8px;height:8px;border-radius:50%;background:#8592a0}.dot.on{background:#6be0a0;box-shadow:0 0 10px #6be0a0}
-.btn{border:0;border-radius:8px;padding:10px 14px;background:#ff7a22;color:#20170f;font-size:11px;font-weight:950;letter-spacing:.4px;cursor:pointer;transition:.15s}.btn:hover{background:#ff9149;transform:translateY(-1px)}.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}.btn.secondary{background:#344355;color:#fff;border:1px solid #596879}
-.workspace{display:grid;grid-template-columns:minmax(0,1fr) 350px;gap:20px;align-items:start}.leftstack,.rightstack{display:grid;gap:20px;min-width:0}
-.panel{min-width:0;padding:20px;background:var(--surface);border:1px solid #d6dde5;border-radius:12px;box-shadow:0 5px 18px #27394d0c}
-.panelhead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:17px;padding-bottom:12px;border-bottom:2px solid #edf0f3}
-.panel h2{margin:0;font-size:12px;text-transform:uppercase;letter-spacing:1.25px;font-weight:950;color:#26394f}
-.tag{padding:5px 8px;border-radius:5px;background:#fff0e6;color:#c95b13;font-size:9px;letter-spacing:1px;font-weight:950}
-.drive{border-top:5px solid #ff7a22;padding-top:17px}.drivebody{display:grid;grid-template-columns:minmax(220px,1fr) minmax(190px,.8fr);gap:24px;align-items:center}
-.pad{width:min(100%,360px);aspect-ratio:1;margin:auto;display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
-.key{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:78px;border:1px solid #344355;border-radius:12px;background:linear-gradient(145deg,#35465a,#1c2938);color:white;box-shadow:0 5px 12px #17212d22;user-select:none;touch-action:none;transition:.12s}
-.key strong{font-size:28px;line-height:1;font-weight:950}.key small{margin-top:6px;color:#d2dbe4;font-size:9px;letter-spacing:1px;font-weight:850}.key.blank{visibility:hidden}.key.active{background:linear-gradient(145deg,#ff9b53,#e95e12);border-color:#c64e0a;box-shadow:0 0 0 3px #ff7a2233;transform:scale(.96)}
-.stopkey{background:linear-gradient(145deg,#b93c4b,#762638);border-color:#a92f43}.stopkey strong{font-size:14px}
-.keylist{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:13px}.kbd{padding:4px 7px;border:1px solid #cbd3dc;border-radius:5px;background:#f0f3f6;color:#26394f;font-size:10px;font-weight:950}.hint{color:var(--muted);font-size:11px}
-.speedbox{padding:20px;border:1px solid #dce2e8;border-radius:10px;background:#f4f6f8}
-.speednum{margin:6px 0;font-size:58px;line-height:1.1;font-weight:1000;letter-spacing:-3px;color:#17212d}.speednum span:last-child{font-size:15px;color:#697586;letter-spacing:0}
-.range{width:100%;margin:16px 0;accent-color:#ff7a22}
-#direction{color:#c95b13;letter-spacing:1px}
-.statrow{display:grid;grid-template-columns:1fr 1fr;gap:9px}.stat{min-width:0;padding:12px;border:1px solid #e0e5ea;border-radius:8px;background:#f6f8fa}.stat label{display:block;color:#758191;font-size:9px;text-transform:uppercase;letter-spacing:1px}.stat strong{display:block;margin-top:5px;font-size:14px;overflow-wrap:anywhere;color:#243448}
-#distanceValue{font-size:55px!important;font-weight:1000;letter-spacing:-3px!important;color:#df681b}#distanceBar{box-shadow:0 0 10px #ff7a2255}
-#morseOutput{min-height:52px;max-height:120px;overflow:auto;margin-top:6px;padding:12px;border:1px solid #d8dfe6;border-radius:8px;background:#f5f7f9;color:#bd5514;font:12px/1.7 ui-monospace,monospace;overflow-wrap:anywhere}
-#messageInput{min-width:0;padding:11px 12px;border:1px solid #cbd4dd;border-radius:8px;background:#fff;color:#17212d;font:inherit;outline:none}#messageInput:focus{border-color:#ff7a22;box-shadow:0 0 0 3px #ff7a2222}
-.log{height:125px;overflow:auto;padding:12px;border:1px solid #dce2e8;border-radius:8px;background:#17212d;color:#c5d2df;font:11px/1.65 ui-monospace,monospace}
-.notice{margin-top:20px;padding:14px 16px;border-left:4px solid #ff7a22;border-radius:7px;background:#fff;color:#5f6b79;font-size:11px;box-shadow:0 3px 12px #27394d0b}.notice b{color:#a84d12}.foot{margin-top:13px;color:#778392;font-size:10px;text-align:center;letter-spacing:.4px}.hidden{display:none}
-@media(max-width:1050px){main{padding:16px}.workspace{grid-template-columns:1fr}.rightstack{grid-template-columns:repeat(2,minmax(0,1fr))}.rightstack>.panel:last-child{grid-column:1/-1}}
-@media(max-width:650px){main{padding:9px}.top{align-items:flex-start;flex-direction:column;padding:13px}.topright{width:100%}.topright .pill{flex:1}.workspace,.leftstack,.rightstack{grid-template-columns:1fr;gap:12px}.rightstack>.panel:last-child{grid-column:auto}.panel{padding:15px}.drivebody{grid-template-columns:1fr}.pad{width:min(100%,300px)}.key{min-height:68px}.speedbox{width:100%}}
-</style>
-</head>
-<body>
-<main>
-<header class="top">
-<div class="brand"><div class="logo">⚡</div><div><div class="eyebrow">FIREFLY / LEGO SPIKE PRIME</div><h1>SPIKE Drive</h1><div class="sub">Vehicle control console · Manual operation</div></div></div>
-<div class="topright"><div class="pill"><i class="dot" id="dot"></i><span id="status">Not connected</span></div><button class="btn" id="connect">CONNECT HUB ↗</button><button class="btn secondary" id="disconnect" disabled>DISCONNECT</button></div>
-</header>
-<section class="workspace">
-<div class="leftstack">
-<div class="panel drive">
-<div class="panelhead"><h2>Driving console</h2><span class="tag">MANUAL MODE / WASD</span></div>
-<div class="drivebody">
-<div><div class="pad" aria-label="Keyboard control pad">
+:root{color-scheme:dark;--bg:#080d0c;--panel:#111a17;--panel2:#17231e;--line:#2b4036;--ink:#eff8f1;--muted:#8da398;--acid:#b7ff3c;--orange:#ff7a35;--red:#ff5364}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 45% -15%,#24412d 0,transparent 42%),#080d0c;color:var(--ink);font:14px/1.5 Inter,ui-sans-serif,system-ui,sans-serif;min-height:100vh}
+main{max-width:1600px;margin:auto;padding:24px 30px 40px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:18px;padding:0 0 22px;border-bottom:1px solid #26372e}
+.brand{display:flex;align-items:center;gap:14px}.logo{width:48px;height:48px;display:grid;place-items:center;background:var(--acid);color:#10170c;border-radius:14px;font-size:26px;font-weight:1000;box-shadow:0 0 28px #b7ff3c40}
+.eyebrow{font-size:10px;color:var(--acid);letter-spacing:3px;font-weight:950}.brand h1{font-size:25px;letter-spacing:-1px;margin:0;font-weight:950}.sub{font-size:11px;color:var(--muted)}
+.topright{display:flex;align-items:center;gap:9px;flex-wrap:wrap}.pill{display:flex;align-items:center;gap:9px;padding:10px 14px;background:#101914;border:1px solid var(--line);border-radius:99px;color:#dce9df;font-size:11px}.dot{width:8px;height:8px;border-radius:50%;background:#68776e}.dot.on{background:var(--acid);box-shadow:0 0 12px var(--acid)}
+.btn{border:1px solid var(--acid);border-radius:8px;padding:11px 16px;background:var(--acid);color:#10170c;font-size:10px;font-weight:1000;letter-spacing:1px;cursor:pointer;transition:.15s}.btn:hover{filter:brightness(1.12);transform:translateY(-2px)}.btn:disabled{opacity:.4;cursor:not-allowed;transform:none}.btn.secondary{background:transparent;border-color:#405448;color:#dbe9df}
+.intro{display:flex;justify-content:space-between;align-items:end;gap:20px;padding:30px 0 24px}.intro h2{font-size:clamp(32px,5vw,58px);line-height:.98;letter-spacing:-3px;margin:5px 0 9px;font-weight:1000}.intro h2 em{font-style:normal;color:var(--acid)}.intro p{margin:0;color:var(--muted);font-size:12px}.liveflag{padding:9px 13px;border:1px solid #344c3c;border-radius:7px;color:var(--acid);font-size:10px;letter-spacing:1.5px;font-weight:900;white-space:nowrap}
+.workspace{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(310px,.8fr);gap:16px;align-items:start}.leftstack,.rightstack{display:grid;gap:16px;min-width:0}
+.panel{min-width:0;padding:21px;background:linear-gradient(145deg,#15211b,#0e1512);border:1px solid var(--line);border-radius:15px;box-shadow:0 16px 45px #0005}
+.panelhead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:18px}.panel h2{margin:0;font-size:11px;text-transform:uppercase;letter-spacing:2px;font-weight:950;color:#dce9df}.tag{padding:5px 9px;border:1px solid #38513f;border-radius:5px;color:var(--acid);font-size:9px;letter-spacing:1px;font-weight:950}
+.drive{border-color:#506a37;background:radial-gradient(ellipse at 50% 45%,#263a24,#111a15 70%);padding:24px}.drivebody{display:grid;grid-template-columns:minmax(230px,1fr) minmax(190px,.75fr);gap:24px;align-items:center}
+.pad{width:min(100%,390px);aspect-ratio:1;margin:auto;display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.key{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:82px;border:1px solid #415347;border-radius:15px;background:linear-gradient(145deg,#25352b,#111b15);color:white;user-select:none;touch-action:none;transition:.12s;box-shadow:inset 0 1px #ffffff0b,0 8px 16px #0004}
+.key strong{font-size:31px;line-height:1;font-weight:1000;color:var(--acid)}.key small{margin-top:7px;color:#a4b7a9;font-size:9px;letter-spacing:1.2px;font-weight:900}.key.blank{visibility:hidden}.key.active{background:linear-gradient(145deg,#d2ff70,#8dce24);border-color:var(--acid);box-shadow:0 0 0 3px #b7ff3c30,0 0 32px #b7ff3c35;transform:scale(.96)}.key.active strong,.key.active small{color:#10170c}
+.stopkey{background:linear-gradient(145deg,#71313a,#351b20);border-color:#88414b}.stopkey strong{font-size:13px;color:#ff8290}.stopkey small{color:#e6a0a7}
+.keylist{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:14px}.kbd{padding:4px 7px;border:1px solid #3d5145;border-radius:5px;background:#1a2820;color:var(--acid);font-size:10px;font-weight:950}.hint{color:var(--muted);font-size:11px}
+.speedbox{padding:20px;border:1px solid #40563f;border-radius:13px;background:#0b120e}.speednum{margin:5px 0;font-size:68px;line-height:1.1;font-weight:1000;letter-spacing:-5px;color:var(--acid)}.speednum span:last-child{font-size:16px;color:#8da398;letter-spacing:0}.range{width:100%;margin:18px 0;accent-color:var(--acid)}#direction{color:var(--acid);letter-spacing:1.5px}
+.statrow{display:grid;grid-template-columns:1fr 1fr;gap:9px}.stat{min-width:0;padding:13px;border:1px solid #2b4036;border-radius:9px;background:#0b120f}.stat label{display:block;color:#82978a;font-size:9px;text-transform:uppercase;letter-spacing:1.4px}.stat strong{display:block;margin-top:6px;font-size:14px;overflow-wrap:anywhere;color:#e8f2eb}
+#distanceValue{font-size:58px!important;font-weight:1000;letter-spacing:-4px!important;color:var(--acid)}#distanceBar{box-shadow:0 0 14px #b7ff3c55}
+#morseOutput{min-height:52px;max-height:120px;overflow:auto;margin-top:7px;padding:13px;border:1px solid #304638;border-radius:8px;background:#080f0b;color:var(--acid);font:12px/1.7 ui-monospace,monospace;overflow-wrap:anywhere}
+#messageInput{min-width:0;padding:12px 13px;border:1px solid #3b5144;border-radius:8px;background:#080f0b;color:#eff8f1;font:inherit;outline:none}#messageInput:focus{border-color:var(--acid);box-shadow:0 0 0 3px #b7ff3c20}
+.log{height:125px;overflow:auto;padding:13px;border:1px solid #304638;border-radius:8px;background:#080f0b;color:#b9cbbf;font:11px/1.7 ui-monospace,monospace}
+.notice{margin-top:17px;padding:14px 17px;border:1px solid #34483a;border-radius:9px;background:#101914;color:#9bad9f;font-size:11px}.notice b{color:var(--acid)}.foot{margin-top:14px;color:#61766a;font-size:9px;text-align:center;letter-spacing:2px}.hidden{display:none}
+@media(max-width:1000px){main{padding:18px}.workspace{grid-template-columns:1fr}.rightstack{grid-template-columns:repeat(2,minmax(0,1fr))}.rightstack>.panel:last-child{grid-column:1/-1}}
+@media(max-width:650px){main{padding:10px}.top{align-items:flex-start;flex-direction:column}.topright{width:100%}.topright .pill{flex:1}.intro{align-items:flex-start;flex-direction:column;padding:22px 0 17px}.workspace,.leftstack,.rightstack{grid-template-columns:1fr;gap:11px}.rightstack>.panel:last-child{grid-column:auto}.panel{padding:15px}.drivebody{grid-template-columns:1fr}.pad{width:min(100%,310px)}.key{min-height:68px}.speedbox{width:100%}}
+</style></head><body><main>
+<header class="top"><div class="brand"><div class="logo">ϟ</div><div><div class="eyebrow">FIREFLY // SPIKE PRIME</div><h1>SPIKE DRIVE</h1><div class="sub">REMOTE VEHICLE INTERFACE · CONTROL SYSTEM 01</div></div></div>
+<div class="topright"><div class="pill"><i class="dot" id="dot"></i><span id="status">Not connected</span></div><button class="btn" id="connect">CONNECT HUB ↗</button><button class="btn secondary" id="disconnect" disabled>DISCONNECT</button></div></header>
+<section class="intro"><div><div class="eyebrow">PILOT CONSOLE / LIVE TELEMETRY</div><h2>TAKE <em>CONTROL.</em></h2><p>Manual drive interface for Firefly. Hold a direction to move; release to brake.</p></div><div class="liveflag">● SYSTEM STANDBY</div></section>
+<section class="workspace"><div class="leftstack">
+<div class="panel drive"><div class="panelhead"><h2>01 / Direction control</h2><span class="tag">WASD INPUT</span></div><div class="drivebody"><div><div class="pad">
 <div class="key blank"></div><div class="key" data-key="w"><strong>W</strong><small>FORWARD</small></div><div class="key blank"></div>
-<div class="key" data-key="a"><strong>A</strong><small>LEFT</small></div><div class="key stopkey" data-key=" "><strong>SPACE</strong><small>STOP</small></div><div class="key" data-key="d"><strong>D</strong><small>RIGHT</small></div>
-<div class="key blank"></div><div class="key" data-key="s"><strong>S</strong><small>REVERSE</small></div><div class="key blank"></div>
-</div><div class="keylist"><span class="kbd">W</span><span class="kbd">A</span><span class="kbd">S</span><span class="kbd">D</span><span class="hint">Hold to move · Release to stop</span></div></div>
-<div class="speedbox"><div class="hint">MOTOR POWER</div><div class="speednum"><span id="speedVal">45</span><span> %</span></div><input class="range" type="range" id="speed" min="10" max="100" value="45" step="5"><div class="hint">Adjust the power output. Begin at a low setting when testing.</div><div style="height:18px"></div><div class="hint">CURRENT COMMAND</div><div id="direction" style="font-size:18px;font-weight:900;margin-top:5px">IDLE</div></div>
-</div></div>
-<div class="panel">
-<div class="panelhead"><h2>Morse message sender</h2><span class="tag">SOUND OUTPUT</span></div>
-<div class="hint">Enter text below to convert it into Morse-code beeps from your Chromebook.</div>
-<div style="display:flex;gap:8px;margin-top:13px;flex-wrap:wrap"><input id="messageInput" type="text" maxlength="240" placeholder="Type a message…" style="flex:1"><button class="btn" id="speakButton" type="button">▶ PLAY</button><button class="btn secondary" id="stopMorseButton" type="button">STOP</button></div>
-<div class="hint" style="margin-top:12px">MORSE TRANSLATION</div><div id="morseOutput">Your Morse code will appear here.</div><div class="hint" style="margin-top:8px">Dot = short beep · Dash = long beep · Space = word pause</div>
-</div>
-</div>
-<div class="rightstack">
-<div class="panel"><div class="panelhead"><h2>Hub connection</h2><span class="tag">BLUETOOTH</span></div><div class="statrow"><div class="stat"><label>Device</label><strong id="deviceName">—</strong></div><div class="stat"><label>Link status</label><strong id="linkState">Offline</strong></div></div><div style="height:12px"></div><div class="hint">Turn on Firefly and put the hub into Bluetooth pairing mode. Choose the SPIKE Prime hub in Chrome's picker.</div></div>
-<div class="panel"><div class="panelhead"><h2>Motor configuration</h2><span class="tag">PORT MAP</span></div><div class="statrow"><div class="stat"><label>Drive motor</label><strong>PORT B · W / S</strong></div><div class="stat"><label>Steering motor</label><strong>PORT D · A / D</strong></div></div><div class="hint" style="margin-top:11px">Space stops both motors immediately.</div></div>
-<div class="panel"><div class="panelhead"><h2>Distance measurement</h2><span class="tag">SENSOR F</span></div><div style="display:flex;align-items:baseline;gap:9px;margin:4px 0 12px"><strong id="distanceValue">—</strong><span style="color:var(--muted);font-size:13px">cm</span><span id="distanceState" class="hint" style="margin-left:auto">Waiting for sensor</span></div><div style="height:8px;border-radius:99px;background:#e3e8ed;overflow:hidden"><div id="distanceBar" style="height:100%;width:0%;border-radius:99px;background:linear-gradient(90deg,#ff7a22,#ffc078);transition:width .15s"></div></div><div class="hint" style="margin-top:10px">Live reading from the distance sensor connected to port F.</div></div>
-<div class="panel"><div class="panelhead"><h2>Activity log</h2><span class="tag">SYSTEM EVENTS</span></div><div class="log" id="log">Ready. Connect your hub to begin.</div></div>
+<div class="key" data-key="a"><strong>A</strong><small>LEFT</small></div><div class="key stopkey" data-key=" "><strong>SPACE</strong><small>EMERGENCY STOP</small></div><div class="key" data-key="d"><strong>D</strong><small>RIGHT</small></div>
+<div class="key blank"></div><div class="key" data-key="s"><strong>S</strong><small>REVERSE</small></div><div class="key blank"></div></div><div class="keylist"><span class="kbd">W</span><span class="kbd">A</span><span class="kbd">S</span><span class="kbd">D</span><span class="hint">Hold to move · release to stop</span></div></div>
+<div class="speedbox"><div class="eyebrow">THROTTLE OUTPUT</div><div class="speednum"><span id="speedVal">45</span><span> %</span></div><input class="range" type="range" id="speed" min="10" max="100" value="45" step="5"><div class="hint">Adjust motor power</div><div style="height:28px"></div><div class="hint">ACTIVE DRIVE STATE</div><div id="direction" style="font-size:19px;font-weight:950;margin-top:7px">IDLE</div></div></div></div>
+<div class="panel"><div class="panelhead"><h2>02 / Morse transmitter</h2><span class="tag">AUDIO SIGNAL</span></div><div class="hint">Type a message and transmit it as short and long audio beeps from your Chromebook.</div><div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap"><input id="messageInput" type="text" maxlength="240" placeholder="Enter transmission…" style="flex:1"><button class="btn" id="speakButton" type="button">▶ TRANSMIT</button><button class="btn secondary" id="stopMorseButton" type="button">STOP</button></div><div class="hint" style="margin-top:12px">ENCODED MORSE</div><div id="morseOutput">Your Morse code will appear here.</div><div class="hint" style="margin-top:8px">Dot = short beep · Dash = long beep · Space = word pause</div></div>
+</div><div class="rightstack">
+<div class="panel"><div class="panelhead"><h2>03 / Hub link</h2><span class="tag">BLUETOOTH</span></div><div class="statrow"><div class="stat"><label>Device</label><strong id="deviceName">—</strong></div><div class="stat"><label>Connection</label><strong id="linkState">Offline</strong></div></div><div class="hint" style="margin-top:13px">Power on Firefly and pair through the Chrome Bluetooth picker.</div></div>
+<div class="panel"><div class="panelhead"><h2>04 / Motor map</h2><span class="tag">PORT ASSIGNMENTS</span></div><div class="statrow"><div class="stat"><label>Traction</label><strong>PORT B · W / S</strong></div><div class="stat"><label>Steering</label><strong>PORT D · A / D</strong></div></div><div class="hint" style="margin-top:12px">Space key applies brake to both motors.</div></div>
+<div class="panel"><div class="panelhead"><h2>05 / Range finder</h2><span class="tag">SENSOR F</span></div><div style="display:flex;align-items:baseline;gap:9px;margin:4px 0 12px"><strong id="distanceValue">—</strong><span style="color:var(--muted);font-size:13px">cm</span><span id="distanceState" class="hint" style="margin-left:auto">Waiting for sensor</span></div><div style="height:8px;border-radius:99px;background:#293a30;overflow:hidden"><div id="distanceBar" style="height:100%;width:0%;border-radius:99px;background:linear-gradient(90deg,#7cba24,#c8ff5c);transition:width .15s"></div></div><div class="hint" style="margin-top:11px">Live distance reading · Port F</div></div>
+<div class="panel"><div class="panelhead"><h2>06 / System events</h2><span class="tag">CONSOLE</span></div><div class="log" id="log">Ready. Connect your hub to begin.</div></div>
 </div></section>
-<div class="notice"><b>Connection help:</b> Turn on Bluetooth in ChromeOS settings. The hub's Bluetooth light should flash blue while waiting to connect. Close the SPIKE app on other devices if the hub is already connected. Open this page over HTTPS. <br><br><b>Morse note:</b> Beeps play through your Chromebook speaker, not the Firefly hub speaker.</div>
-<div class="foot">PORT B: DRIVE · PORT D: STEERING · PORT F: DISTANCE SENSOR · SPACE: STOP ALL</div>
-</main>
+<div class="notice"><b>Connection:</b> Use Chrome on Chromebook with Bluetooth enabled. The hub's Bluetooth light should flash blue while waiting to connect. Close the SPIKE app on other devices if the hub is already connected. <b>Morse:</b> Audio plays through your Chromebook speaker, not the hub speaker.</div><div class="foot">SPIKE PRIME · PORT B DRIVE · PORT D STEERING · PORT F DISTANCE · SPACE STOP ALL</div></main>
 <script>
 
 const SERVICE='0000fd02-0000-1000-8000-00805f9b34fb';
