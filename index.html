@@ -49,7 +49,7 @@ body[data-theme="light"] .liveflag{border-color:#c4d8b6;color:#477d0b}body[data-
 @media(max-width:650px){main{padding:10px}.top{align-items:flex-start;flex-direction:column}.topright{width:100%}.topright .pill{flex:1}.intro{align-items:flex-start;flex-direction:column;padding:22px 0 17px}.workspace,.leftstack,.rightstack{grid-template-columns:1fr;gap:11px}.rightstack>.panel:last-child{grid-column:auto}.panel{padding:15px}.drivebody{grid-template-columns:1fr}.pad{width:min(100%,310px)}.key{min-height:68px}.speedbox{width:100%}}
 </style></head><body><main>
 <header class="top"><div class="brand"><div class="logo">ϟ</div><div><div class="eyebrow">FIREFLY // SPIKE PRIME</div><h1>SPIKE DRIVE</h1><div class="sub">REMOTE VEHICLE INTERFACE · CONTROL SYSTEM 01</div></div></div>
-<div class="topright"><div class="menuWrap"><button class="btn" id="menuButton" aria-expanded="false"><span style="font-size:23px;line-height:1">☰</span><span>MENU</span></button><div class="menuPanel" id="menuPanel"><div class="menuTitle">APPEARANCE</div><button class="themeChoice" id="darkTheme">Dark theme <span>●</span></button><button class="themeChoice" id="lightTheme">Light theme <span>○</span></button><div style="height:1px;background:var(--line);margin:14px 0"></div><div class="menuTitle" style="font-size:12px;margin-bottom:8px">CHANGE ALL BUTTON SIZES</div><div class="hint" style="margin-bottom:7px">This changes the MENU, connect, action, and driving buttons across the whole page.</div><button class="themeChoice" id="menuSmall" style="font-size:14px;padding:12px">Small <span>○</span></button><button class="themeChoice" id="menuMedium" style="font-size:14px;padding:12px">Medium <span>○</span></button><button class="themeChoice" id="menuLarge" style="font-size:14px;padding:12px">Large <span>✓</span></button></div></div><div class="pill"><i class="dot" id="dot"></i><span id="status">Not connected</span></div><button class="btn" id="connect">CONNECT HUB ↗</button><button class="btn secondary" id="disconnect" disabled>DISCONNECT</button></div></header>
+<div class="topright"><div class="menuWrap"><button class="btn" id="menuButton" aria-expanded="false"><span style="font-size:23px;line-height:1">☰</span><span>MENU</span></button><div class="menuPanel" id="menuPanel"><div class="menuTitle">APPEARANCE</div><button class="themeChoice" id="darkTheme">Dark theme <span>●</span></button><button class="themeChoice" id="lightTheme">Light theme <span>○</span></button><div style="height:1px;background:var(--line);margin:14px 0"></div><div class="menuTitle" style="font-size:12px;margin-bottom:8px">CHANGE ALL BUTTON SIZES</div><div class="hint" style="margin-bottom:7px">This changes the MENU, connect, action, and driving buttons across the whole page.</div><button class="themeChoice" id="menuSmall" style="font-size:14px;padding:12px">Small <span>○</span></button><button class="themeChoice" id="menuMedium" style="font-size:14px;padding:12px">Medium <span>○</span></button><button class="themeChoice" id="menuLarge" style="font-size:14px;padding:12px">Large <span>✓</span></button><div style="height:1px;background:var(--line);margin:14px 0"></div><button class="btn" id="saveSettings" type="button" style="width:100%">SAVE SETTINGS</button><div class="hint" id="saveStatus" style="margin-top:8px;text-align:center">Settings are saved when you press the button.</div></div></div><div class="pill"><i class="dot" id="dot"></i><span id="status">Not connected</span></div><button class="btn" id="connect">CONNECT HUB ↗</button><button class="btn secondary" id="disconnect" disabled>DISCONNECT</button></div></header>
 <section class="intro"><div><div class="eyebrow">PILOT CONSOLE / LIVE TELEMETRY</div><h2>TAKE <em>CONTROL.</em></h2><p>Manual drive interface for Firefly. Hold a direction to move; release to brake.</p></div><div class="liveflag">● SYSTEM STANDBY</div></section>
 <section class="workspace"><div class="leftstack">
 <div class="panel drive"><div class="panelhead"><h2>01 / Direction control</h2><span class="tag">WASD INPUT</span></div><div class="drivebody"><div><div class="pad">
@@ -405,7 +405,8 @@ function setTheme(theme){
   document.getElementById('lightTheme').lastElementChild.textContent=theme==='light'?'✓':'○';
   try{localStorage.setItem('spike-drive-theme',theme);}catch(e){}
 }
-let savedTheme='dark';try{savedTheme=localStorage.getItem('spike-drive-theme')||'dark';}catch(e){}
+let savedSettings={};try{savedSettings=JSON.parse(localStorage.getItem('spike-drive-settings-v1')||'{}');}catch(e){}
+let savedTheme=savedSettings.theme||'dark';try{savedTheme=savedSettings.theme||localStorage.getItem('spike-drive-theme')||'dark';}catch(e){}
 setTheme(savedTheme);
 menuButton.addEventListener('click',()=>{const open=menuPanel.classList.toggle('open');menuButton.setAttribute('aria-expanded',String(open));});
 document.getElementById('darkTheme').addEventListener('click',()=>setTheme('dark'));
@@ -419,11 +420,17 @@ function setMenuSize(size){
   el.lastElementChild.textContent=label.toLowerCase()===size?'✓':'○';
  });
 }
-let savedMenuSize='large';try{savedMenuSize=localStorage.getItem('spike-drive-button-size')||localStorage.getItem('spike-drive-menu-size')||'large';}catch(e){}
+let savedMenuSize=savedSettings.buttonSize||'large';try{savedMenuSize=savedSettings.buttonSize||localStorage.getItem('spike-drive-button-size')||localStorage.getItem('spike-drive-menu-size')||'large';}catch(e){}
 setMenuSize(['small','medium','large'].includes(savedMenuSize)?savedMenuSize:'large');
+const savedSpeed=Number(savedSettings.speed);if(Number.isFinite(savedSpeed)&&savedSpeed>=10&&savedSpeed<=100){$('speed').value=String(savedSpeed);$('speedVal').textContent=String(savedSpeed);}
 document.getElementById('menuSmall').addEventListener('click',()=>setMenuSize('small'));
 document.getElementById('menuMedium').addEventListener('click',()=>setMenuSize('medium'));
 document.getElementById('menuLarge').addEventListener('click',()=>setMenuSize('large'));
+function applyButtonSize(size){const values={small:{font:'11px',padding:'8px 11px',height:'34px',keyHeight:'60px'},medium:{font:'13px',padding:'11px 15px',height:'43px',keyHeight:'72px'},large:{font:'15px',padding:'15px 19px',height:'52px',keyHeight:'94px'}}[size];if(!values)return;document.querySelectorAll('button').forEach(el=>{el.style.setProperty('font-size',values.font,'important');el.style.setProperty('padding',values.padding,'important');el.style.setProperty('min-height',values.height,'important');});document.querySelectorAll('.key').forEach(el=>{el.style.setProperty('min-height',values.keyHeight,'important');});const menuIcon=document.querySelector('#menuButton span:first-child');if(menuIcon)menuIcon.style.fontSize=size==='small'?'17px':size==='medium'?'20px':'23px';}
+const originalSetMenuSize=setMenuSize;
+setMenuSize=function(size){originalSetMenuSize(size);applyButtonSize(size);};
+applyButtonSize(savedMenuSize);
+document.getElementById('saveSettings').addEventListener('click',()=>{const settings={theme:document.body.dataset.theme||'dark',buttonSize:document.body.dataset.buttonSize||'large',speed:Number($('speed').value)};try{localStorage.setItem('spike-drive-settings-v1',JSON.stringify(settings));$('saveStatus').textContent='✓ Settings saved on this device.';log('Settings saved.');}catch(e){$('saveStatus').textContent='Could not save settings. Check browser storage permissions.';log('Settings save failed: '+e.message);}});
 
 let cameraStream=null;
 async function toggleCamera(){
