@@ -315,7 +315,12 @@ async function connect(){
    status('Disconnected');$('deviceName').textContent='—';$('connect').textContent='Connect hub ↗';$('connect').disabled=false;$('disconnect').disabled=true;$('distanceState').textContent='Not connected';log('Bluetooth link disconnected');
   });
   stage='connecting';server=await device.gatt.connect();
-  stage='finding SPIKE service';let service;try{service=await server.getPrimaryService(SERVICE);}catch(serviceError){throw new Error('This Bluetooth device is not advertising the SPIKE Prime service. Disconnect it from the LEGO app or any other device, wake Firefly, make its Bluetooth light flash blue, then reconnect and select the SPIKE hub.');}
+  stage='finding SPIKE service';let service;try{service=await server.getPrimaryService(SERVICE);}catch(serviceError){
+   let found=[];try{found=(await server.getPrimaryServices()).map(s=>s.uuid);}catch(listError){}
+   const selected=device.name||'Unnamed Bluetooth device';
+   const services=found.length?found.join(', '):'Chrome did not expose any primary service UUIDs';
+   throw new Error('Selected "'+selected+'", but it does not expose the SPIKE Prime service ('+SERVICE+'). Services visible to this page: '+services+'. Choose Firefly in the Bluetooth picker. If Firefly itself was selected, the hub is not currently exposing its SPIKE BLE service.');
+  }
   rx=await service.getCharacteristic(RX);tx=await service.getCharacteristic(TX);
   stage='starting notifications';await tx.startNotifications();
   tx.addEventListener('characteristicvaluechanged',e=>{const v=e.target.value;processHubBytes(new Uint8Array(v.buffer,v.byteOffset,v.byteLength));});
