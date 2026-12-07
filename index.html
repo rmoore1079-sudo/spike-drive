@@ -190,27 +190,13 @@ function handleTunnel(raw){
   if(!line)continue;
   try{
    const obj=JSON.parse(line);
-   if(obj.event==='capability'){controllerReady=true;log('Hub controller is ready. Motors and sensor can now be tested.');status('Controller ready',true);$('distanceState').textContent='Starting sensor…';sendCommand({cmd:'sensor.subscribe',port:'F',type:'distance',interval:200,mode:'interval'});}
+   if(obj.event==='capability'){controllerReady=true;lastDrive=null;lastSteer=null;log('Hub controller is ready. Motors and sensor can now be tested.');status('Controller ready',true);$('distanceState').textContent='Starting sensor…';sendCommand({cmd:'sensor.subscribe',port:'F',type:'distance',interval:200,mode:'interval'});}
    else if(obj.event==='sensor'&&obj.port==='F'&&obj.type==='distance'){
     const mm=Number(obj.value);if(Number.isFinite(mm)&&mm>=0)showDistance(mm/10);
    }else if(obj.event==='error')log('Hub error '+obj.code+': '+obj.message);
    else if(obj.event==='pong'){}
    else log('Hub: '+line.slice(0,150));
   }catch(e){log('Could not read hub message: '+line.slice(0,100));}
- }
-}
-function handleHubData(bytes){
- for(const b of bytes){
-  receiveBuffer.push(b);
-  if(receiveBuffer.length>20000)receiveBuffer=receiveBuffer.slice(-10000);
-  if(b===2){
-   const raw=unframeMessage(Uint8Array.from(receiveBuffer));receiveBuffer=[];
-   if(!raw?.length)continue;
-   if(raw[0]===0x01)deliverResponse(raw);
-   else if(raw[0]===0x32)handleTunnel(raw);
-   else if([0x0D,0x11,0x1F,0x47].includes(raw[0]))deliverResponse(raw);
-   else log('Hub protocol message 0x'+raw[0].toString(16));
-  }
  }
 }
 async function installController(){
@@ -268,8 +254,8 @@ function stopAll(send=true){
  }
 }
 function setMotor(port,power,previous){
+ if(!controllerReady)return previous;
  if(power===previous)return previous;
- if(!rx)return power;
  if(power===0)sendCommand({cmd:'motor.stop',port,stop_action:'brake'});
  else sendCommand({cmd:'motor.run',port,speed:power,mode:'power'});
  return power;
