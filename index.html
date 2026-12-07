@@ -3,18 +3,25 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>SPIKE Drive — Bluetooth Remote</title>
+<title>SPIKE Drive — Firefly Control Deck</title>
 <style>
 :root{color-scheme:dark;--bg:#080d18;--panel:#111b2c;--panel2:#17243a;--line:#283954;--muted:#9aaac2;--ink:#f3f7ff;--cyan:#61e4e8;--blue:#7194ff;--green:#b7f36b;--red:#ff7385}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 12% -8%,#1b4260 0,transparent 38%),radial-gradient(ellipse at 95% 12%,#202b59 0,transparent 30%),var(--bg);color:var(--ink);font:15px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif}
 main{max-width:1120px;margin:auto;padding:26px 18px 42px}.top{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:22px}.brand{display:flex;align-items:center;gap:13px}.logo{width:48px;height:48px;border-radius:16px;display:grid;place-items:center;background:linear-gradient(135deg,var(--cyan),var(--blue));color:#081321;font-size:25px;font-weight:1000;box-shadow:0 8px 28px #61e4e833}.eyebrow{font-size:10px;letter-spacing:2px;color:var(--cyan);font-weight:800}.brand h1{font-size:22px;letter-spacing:-.6px;margin:0}.sub{color:var(--muted);font-size:12px}.topright{display:flex;gap:9px;align-items:center;flex-wrap:wrap}.pill{border:1px solid var(--line);background:#111b2cbb;border-radius:99px;padding:9px 13px;color:var(--muted);font-size:12px;display:flex;align-items:center;gap:8px}.dot{width:8px;height:8px;border-radius:50%;background:#74839a}.dot.on{background:var(--green);box-shadow:0 0 12px #b7f36b88}.btn{border:0;border-radius:12px;padding:11px 16px;background:linear-gradient(135deg,var(--cyan),#83b9ff);color:#071321;font-weight:850;cursor:pointer;box-shadow:0 7px 22px #61e4e822}.btn:disabled{opacity:.45;cursor:not-allowed}.btn.secondary{background:#202f49;color:var(--ink);border:1px solid var(--line);box-shadow:none}.grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(285px,.85fr);gap:16px}.panel{background:linear-gradient(145deg,#152238f2,#0f1929f2);border:1px solid var(--line);border-radius:22px;padding:20px;box-shadow:0 18px 50px #0003}.panelhead{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px}.panel h2{font-size:14px;margin:0;letter-spacing:.2px}.tag{font-size:10px;color:var(--cyan);border:1px solid #61e4e844;background:#61e4e80d;padding:5px 8px;border-radius:99px;letter-spacing:1px;font-weight:800}.drive{min-height:400px}.drivebody{display:grid;grid-template-columns:1fr minmax(155px,.75fr);gap:16px;align-items:center}.pad{width:min(100%,310px);margin:auto;display:grid;grid-template-columns:repeat(3,1fr);gap:9px;aspect-ratio:1}.key{border:1px solid #334764;background:linear-gradient(145deg,#243651,#17253a);border-radius:18px;color:#eaf3ff;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:70px;box-shadow:inset 0 1px #ffffff0d,0 8px 18px #0003;user-select:none}.key strong{font-size:23px;line-height:1.1}.key small{font-size:9px;color:#a8bad4;letter-spacing:1px;margin-top:5px}.key.active{background:linear-gradient(145deg,#236b79,#3157a3);border-color:var(--cyan);box-shadow:0 0 22px #61e4e844,inset 0 1px #ffffff33;transform:translateY(1px)}.key.blank{visibility:hidden}.stopkey{background:linear-gradient(145deg,#51283b,#2b1b2b);border-color:#754055}.stopkey strong{font-size:15px;color:#ffb0bb}.speedbox{background:#0b1422;border:1px solid var(--line);border-radius:17px;padding:16px}.speednum{font-size:38px;font-weight:900;letter-spacing:-2px}.speednum span{font-size:14px;color:var(--muted);letter-spacing:0}.range{width:100%;accent-color:var(--cyan);margin:14px 0}.hint{font-size:11px;color:var(--muted)}.keylist{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}.kbd{font-size:11px;padding:4px 7px;border-radius:6px;background:#26364f;border:1px solid #3a4c69;color:#eaf3ff;font-weight:800}.rightcol{display:grid;gap:16px;align-content:start}.statrow{display:grid;grid-template-columns:1fr 1fr;gap:9px}.stat{padding:12px;border-radius:14px;background:#0b1422;border:1px solid var(--line)}.stat label{display:block;color:var(--muted);font-size:10px;text-transform:uppercase;letter-spacing:1px}.stat strong{font-size:17px;display:block;margin-top:4px}.fields{display:grid;grid-template-columns:1fr 1fr;gap:10px}.field label{display:block;font-size:11px;color:var(--muted);margin-bottom:6px}.field select{width:100%;padding:10px;background:#0b1422;border:1px solid var(--line);color:var(--ink);border-radius:10px}.log{height:92px;overflow:auto;background:#080f1b;border:1px solid var(--line);border-radius:12px;padding:10px;font:11px/1.6 ui-monospace,monospace;color:#a9bdd6}.notice{margin-top:16px;padding:13px 15px;border:1px solid #78633c;background:#30271877;border-radius:14px;color:#e8d7b4;font-size:12px}.notice b{color:#ffe2a0}.foot{margin-top:16px;color:#8293ad;font-size:10px;text-align:center}.hidden{display:none}
 @media(max-width:780px){.grid{grid-template-columns:1fr}.drivebody{grid-template-columns:1fr}.pad{width:min(100%,280px)}.drive{min-height:unset}}
+
+/* refreshed control-deck styling */
+body{background:radial-gradient(ellipse at 0% 0%,#17465a 0,transparent 42%),radial-gradient(ellipse at 100% 5%,#30306a 0,transparent 34%),#070b14}
+.panel{background:linear-gradient(145deg,#182943f5,#0c1525f5);border-color:#304967;box-shadow:0 20px 60px #0005}
+.logo{border-radius:14px;transform:rotate(-4deg)}
+.btn{transition:transform .15s,filter .15s}.btn:hover{filter:brightness(1.12);transform:translateY(-1px)}
+.key{touch-action:none}
 </style>
 </head>
 <body>
 <main>
   <header class="top">
-    <div class="brand"><div class="logo">S</div><div><div class="eyebrow">LEGO SPIKE PRIME</div><h1>SPIKE Drive</h1><div class="sub">Bluetooth remote control · Chromebook edition</div></div></div>
+    <div class="brand"><div class="logo">⚡</div><div><div class="eyebrow">FIREFLY // SPIKE PRIME</div><h1>SPIKE Drive</h1><div class="sub">Control deck · Drive, steer & voice</div></div></div>
     <div class="topright"><div class="pill"><i class="dot" id="dot"></i><span id="status">Not connected</span></div><button class="btn" id="connect">Connect hub ↗</button><button class="btn secondary" id="disconnect" disabled>Disconnect</button></div>
   </header>
   <section class="grid">
@@ -60,15 +67,25 @@ main{max-width:1120px;margin:auto;padding:26px 18px 42px}.top{display:flex;justi
         <div class="hint" style="margin-top:9px">Live reading from the SPIKE Prime distance sensor plugged into port F.</div>
       </div>
       <div class="panel">
+        <div class="panelhead"><h2>Message voice</h2><span class="tag">CHROMEBOOK SPEAKS</span></div>
+        <div class="hint">Type a message and press Speak. Your Chromebook will read it aloud; the Firefly hub itself cannot produce spoken words.</div>
+        <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">
+          <input id="messageInput" type="text" maxlength="240" placeholder="Type something for the voice…" style="flex:1;min-width:150px;padding:12px;background:#0b1422;border:1px solid var(--line);color:var(--ink);border-radius:10px;font:inherit">
+          <button class="btn" id="speakButton" type="button">Speak aloud</button>
+        </div>
+        <div class="hint" style="margin-top:9px">Last message: <strong id="lastMessage" style="color:var(--ink)">Nothing yet</strong></div>
+      </div>
+      <div class="panel">
         <div class="panelhead"><h2>Activity</h2><span class="tag">LIVE LOG</span></div>
         <div class="log" id="log">Ready. Connect your hub to begin.</div>
       </div>
     </div>
   </section>
-  <div class="notice"><b>Connection troubleshooting:</b> Turn on Bluetooth in ChromeOS settings. On the hub, the connection button should flash blue (waiting to connect); a solid blue light means it is already connected to another device. Close the SPIKE app on other devices, then try again. Open this page over HTTPS or localhost. <br><br><b>Motor control is not enabled yet.</b> This page now connects to the hub using LEGO’s documented SPIKE Prime BLE service and confirms the RX/TX characteristics. The WASD buttons are displayed, but this page does not yet send valid SPIKE motor or distance-sensor protocol messages.</div>
+  <div class="notice"><b>Connection help:</b> Turn on Bluetooth in ChromeOS settings. On the hub, the connection button should flash blue (waiting to connect); a solid blue light means it is already connected to another device. Close the SPIKE app on other devices, then try again. Open this page over HTTPS or localhost. <br><br><b>Voice note:</b> The Chromebook speaks typed messages. Firefly’s built-in speaker can play tones, not human speech.</div>
   <div class="foot">Port B: W = forward, S = backward. Port D: A = left, D = right. Release a key to stop that motor; Space stops both.</div>
 </main>
 <script>
+
 const SERVICE='0000fd02-0000-1000-8000-00805f9b34fb';
 const RX='0000fd02-0001-1000-8000-00805f9b34fb';
 const TX='0000fd02-0002-1000-8000-00805f9b34fb';
@@ -94,11 +111,153 @@ function resetConnection(message){
   $('distanceState').textContent='Not connected';
   log(message);
 }
-function sendCommand(obj){
-  // The official SPIKE Prime BLE link is not a JSON command bridge.
-  // Do not send guessed packets to the hub.
-  log('Control command not sent: motor/sensor protocol bridge is not configured');
+
+const CONTROLLER_SLOT=0;
+let controllerReady=false, maxPacketSize=20, maxChunkSize=960;
+let receiveBuffer=[], responseWaiters=[], commandQueue=Promise.resolve();
+let tunnelText='';
+const delay=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+function cobsEncode(data){
+ const out=[255];let codeIndex=0,block=1;
+ for(const byte of data){
+  const b=byte&255;
+  if(b>2){out.push(b);block++;}
+  if(b<=2||block>84){
+   if(b<=2)out[codeIndex]=b*84+block+2;
+   codeIndex=out.length;out.push(255);block=1;
+  }
+ }
+ out[codeIndex]=block+2;
+ return Uint8Array.from(out);
 }
+function frameMessage(raw){
+ const encoded=cobsEncode(raw),out=new Uint8Array(encoded.length+2);
+ out[0]=1;
+ for(let i=0;i<encoded.length;i++)out[i+1]=encoded[i]^3;
+ out[out.length-1]=2;
+ return out;
+}
+function unframeMessage(frame){
+ if(frame.length<3)return null;
+ const start=frame[0]===1?1:0,end=frame[frame.length-1]===2?frame.length-1:frame.length;
+ const encoded=new Uint8Array(end-start);
+ for(let i=start;i<end;i++)encoded[i-start]=frame[i]^3;
+ if(!encoded.length)return null;
+ const out=[];let state=decodeCode(encoded[0]);let value=state[0],block=state[1];
+ for(let i=1;i<encoded.length;i++){
+  block--;
+  if(block>0){out.push(encoded[i]);continue;}
+  if(value!==-1)out.push(value);
+  state=decodeCode(encoded[i]);value=state[0];block=state[1];
+ }
+ return Uint8Array.from(out);
+}
+function decodeCode(code){
+ if(code===255)return [-1,85];
+ const div=code-2;let value=Math.floor(div/84),block=div%84;
+ if(block===0){block=84;value--;}
+ return [value,block];
+}
+const crcTable=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n>>>0;for(let k=0;k<8;k++)c=(c&1)?(0xEDB88320^(c>>>1)):(c>>>1);t[n]=c>>>0;}return t;})();
+function crc32(data,seed=0){
+ const padded=new Uint8Array(Math.ceil(data.length/4)*4);padded.set(data);
+ let state=(seed^0xFFFFFFFF)>>>0;
+ for(const b of padded)state=((state>>>8)^crcTable[(state^b)&255])>>>0;
+ return (state^0xFFFFFFFF)>>>0;
+}
+function le32(n){return Uint8Array.from([n&255,(n>>>8)&255,(n>>>16)&255,(n>>>24)&255]);}
+async function writeRawMessage(raw){
+ if(!rx)throw new Error('Bluetooth write characteristic is not ready.');
+ const frame=frameMessage(raw);
+ for(let offset=0;offset<frame.length;offset+=maxPacketSize){
+  await rx.writeValueWithoutResponse(frame.slice(offset,Math.min(offset+maxPacketSize,frame.length)));
+ }
+}
+function waitForResponse(id,timeout=6000){
+ return new Promise((resolve,reject)=>{
+  const item={id,resolve,reject,timer:setTimeout(()=>{responseWaiters=responseWaiters.filter(x=>x!==item);reject(new Error('Timed out waiting for hub response 0x'+id.toString(16)))},timeout)};
+  responseWaiters.push(item);
+ });
+}
+function deliverResponse(raw){
+ if(!raw?.length)return;
+ const id=raw[0],index=responseWaiters.findIndex(w=>w.id===id);
+ if(index>=0){const w=responseWaiters.splice(index,1)[0];clearTimeout(w.timer);w.resolve(raw);}
+}
+async function sendTunnelObject(obj){
+ const payload=new TextEncoder().encode(JSON.stringify(obj)+'\n');
+ const raw=new Uint8Array(3+payload.length);raw[0]=0x32;raw[1]=payload.length&255;raw[2]=(payload.length>>8)&255;raw.set(payload,3);
+ await writeRawMessage(raw);
+}
+function sendCommand(obj){
+ if(!controllerReady){log('Controller is not ready; command skipped.');return;}
+ const port=typeof obj.port==='number'?['A','B','C','D','E','F'][obj.port]:obj.port;
+ const command={...obj,port};
+ if(command.cmd==='motor.run')command.mode='power';
+ commandQueue=commandQueue.then(()=>sendTunnelObject(command)).catch(e=>log('Command error: '+e.message));
+}
+function handleTunnel(raw){
+ if(raw.length<3)return;
+ const size=raw[1]|(raw[2]<<8);
+ const payload=new TextDecoder().decode(raw.slice(3,3+size));
+ tunnelText+=payload;
+ let nl;
+ while((nl=tunnelText.indexOf('\n'))>=0){
+  const line=tunnelText.slice(0,nl).trim();tunnelText=tunnelText.slice(nl+1);
+  if(!line)continue;
+  try{
+   const obj=JSON.parse(line);
+   if(obj.type==='capability'||obj.event==='capability'){controllerReady=true;lastDrive=null;lastSteer=null;log('Hub controller is ready. Motors and sensor can now be tested.');status('Controller ready',true);$('distanceState').textContent='Starting sensor…';sendCommand({cmd:'sensor.subscribe',port:'F',type:'distance',interval:200,mode:'interval'});drive();}
+   else if(obj.event==='sensor'&&obj.port==='F'&&obj.type==='distance'){
+    const mm=Number(obj.value);if(Number.isFinite(mm)&&mm>=0)showDistance(mm/10);
+   }else if(obj.event==='error')log('Hub error '+obj.code+': '+obj.message);
+   else if(obj.event==='pong'){}
+   else log('Hub: '+line.slice(0,150));
+  }catch(e){log('Could not read hub message: '+line.slice(0,100));}
+ }
+}
+async function installController(){
+ controllerReady=false;status('Reading hub info…',true);
+ log('Requesting SPIKE Prime protocol information…');
+ const infoPromise=waitForResponse(0x01,8000);
+ await writeRawMessage(Uint8Array.from([0x00]));
+ const info=await infoPromise;
+ if(info.length<17)throw new Error('Hub information response was incomplete.');
+ maxPacketSize=info[9]|(info[10]<<8);
+ maxChunkSize=info[13]|(info[14]<<8);
+ if(!maxPacketSize||!maxChunkSize)throw new Error('Hub returned invalid BLE upload limits.');
+ log('Hub firmware '+info[5]+'.'+info[6]+'.'+(info[7]|(info[8]<<8))+'; upload chunk '+maxChunkSize+' bytes.');
+ status('Installing controller…',true);
+ const response=await fetch('./hub_controller.py?version=1',{cache:'no-store'});
+ if(!response.ok)throw new Error('Could not load hub_controller.py ('+response.status+').');
+ const program=new TextEncoder().encode(await response.text());
+ if(program.length<1000)throw new Error('Controller program file looks incomplete.');
+ log('Installing hub controller ('+program.length+' bytes)…');
+ await writeRawMessage(Uint8Array.from([0x46,CONTROLLER_SLOT]));
+ await delay(250);
+ const name=new TextEncoder().encode('program.py');
+ const start=new Uint8Array(1+name.length+1+1+4);
+ let p=0;start[p++]=0x0C;start.set(name,p);p+=name.length;start[p++]=0;start[p++]=CONTROLLER_SLOT;start.set(le32(crc32(program)),p);
+ const startAck=waitForResponse(0x0D,8000);await writeRawMessage(start);const ack=await startAck;
+ if(ack[1]!==0)throw new Error('Hub rejected the controller upload request.');
+ let running=0,chunkNo=0;
+ for(let offset=0;offset<program.length;offset+=maxChunkSize){
+  const chunk=program.slice(offset,Math.min(offset+maxChunkSize,program.length));
+  running=crc32(chunk,running);
+  const raw=new Uint8Array(7+chunk.length);raw[0]=0x10;raw.set(le32(running),1);raw[5]=chunk.length&255;raw[6]=(chunk.length>>8)&255;raw.set(chunk,7);
+  const chunkAck=waitForResponse(0x11,10000);await writeRawMessage(raw);const result=await chunkAck;
+  if(result[1]!==0)throw new Error('Hub rejected upload chunk '+(chunkNo+1)+'.');
+  chunkNo++;if(chunkNo%10===0)log('Uploaded '+Math.min(offset+chunk.length,program.length)+' / '+program.length+' bytes.');
+ }
+ const executeAck=waitForResponse(0x1F,8000);await writeRawMessage(Uint8Array.from([0x1E,0x00,CONTROLLER_SLOT]));const executed=await executeAck;
+ if(executed[1]!==0)throw new Error('Hub could not start the controller program.');
+ status('Waiting for controller…',true);
+ await new Promise((resolve,reject)=>{
+  const check=setInterval(()=>{if(controllerReady){clearInterval(check);clearTimeout(timeout);resolve();}},100);
+  const timeout=setTimeout(()=>{clearInterval(check);reject(new Error('The program uploaded, but the hub did not announce that its controller started.'))},7000);
+ });
+}
+
 const DRIVE_PORT=1; // SPIKE Prime port B (A=0, B=1, ... F=5)
 const STEER_PORT=3; // SPIKE Prime port D
 let lastDrive=null,lastSteer=null;
@@ -112,10 +271,10 @@ function stopAll(send=true){
  }
 }
 function setMotor(port,power,previous){
+ if(!controllerReady)return previous;
  if(power===previous)return previous;
- if(!rx)return power;
  if(power===0)sendCommand({cmd:'motor.stop',port,stop_action:'brake'});
- else sendCommand({cmd:'motor.run',port,speed:power});
+ else sendCommand({cmd:'motor.run',port,speed:power,mode:'power'});
  return power;
 }
 function drive(){
@@ -127,7 +286,7 @@ function drive(){
  if(drivePower>0)moving.push('FORWARD');else if(drivePower<0)moving.push('BACKWARD');
  if(steerPower<0)moving.push('LEFT');else if(steerPower>0)moving.push('RIGHT');
  $('direction').textContent=moving.length?moving.join(' + '):'IDLE';
- lastDrive=setMotor(DRIVE_PORT,drivePower,lastDrive);
+ lastDrive=setMotor(DRIVE_PORT,-drivePower,lastDrive);
  lastSteer=setMotor(STEER_PORT,steerPower,lastSteer);
 }
 function press(k){if(k===' '){stopAll();return}if(!['w','a','s','d'].includes(k)||pressed.has(k))return;pressed.add(k);document.querySelector(`[data-key="${k}"]`)?.classList.add('active');drive()}
@@ -147,88 +306,71 @@ function showDistance(value){
  $('distanceBar').style.width=Math.min(100,n/250*100)+'%';
  lastSensorAt=Date.now();
 }
-function handleHubData(bytes){
-  // SPIKE Prime sends structured binary protocol messages, not plain JSON.
-  // Keep raw notification activity visible without pretending it is a distance reading.
-  log('Received '+bytes.length+' bytes from hub');
+function processHubBytes(bytes){
+ for(const b of bytes){
+  receiveBuffer.push(b);
+  if(receiveBuffer.length>20000)receiveBuffer=receiveBuffer.slice(-10000);
+  if(b===2){
+   const raw=unframeMessage(Uint8Array.from(receiveBuffer));receiveBuffer=[];
+   if(!raw?.length)continue;
+   if(raw[0]===0x01||[0x0D,0x11,0x1F,0x47].includes(raw[0]))deliverResponse(raw);
+   else if(raw[0]===0x32)handleTunnel(raw);
+   else log('Hub protocol message 0x'+raw[0].toString(16));
+  }
+ }
 }
 async function connect(){
-  let stage='starting';
-  if(!window.isSecureContext){
-    log('This page is not in a secure context. Open it from an HTTPS website (or localhost) to use Bluetooth.');
-    return;
+ let stage='starting';
+ if(!window.isSecureContext||!navigator.bluetooth){log('Open this HTTPS page in Chrome on Chromebook with Bluetooth enabled.');return;}
+ try{
+  $('connect').disabled=true;$('connect').textContent='Choose hub…';log('Opening Chrome Bluetooth picker…');
+  device=await navigator.bluetooth.requestDevice({acceptAllDevices:true,optionalServices:[SERVICE]});
+  if(!device)throw new Error('No Bluetooth device was selected.');
+  log('Selected '+(device.name||'SPIKE Prime Hub')+'.');
+  device.addEventListener('gattserverdisconnected',()=>{
+   controllerReady=false;stopAll(false);rx=null;tx=null;server=null;receiveBuffer=[];responseWaiters.forEach(w=>{clearTimeout(w.timer);w.reject(new Error('Bluetooth disconnected'));});responseWaiters=[];
+   status('Disconnected');$('deviceName').textContent='—';$('connect').textContent='Connect hub ↗';$('connect').disabled=false;$('disconnect').disabled=true;$('distanceState').textContent='Not connected';log('Bluetooth link disconnected');
+  });
+  stage='connecting';server=await device.gatt.connect();
+  stage='finding SPIKE service';let service;try{service=await server.getPrimaryService(SERVICE);}catch(serviceError){
+   let found=[];try{found=(await server.getPrimaryServices()).map(s=>s.uuid);}catch(listError){}
+   const selected=device.name||'Unnamed Bluetooth device';
+   const services=found.length?found.join(', '):'Chrome did not expose any primary service UUIDs';
+   throw new Error('SPIKE DRIVE DIAGNOSTIC v2 — Selected device: '+selected+'. SPIKE service '+SERVICE+' is unavailable. Services visible to this page: '+services+'. If the selected device is Firefly, the hub is not exposing its SPIKE BLE service.');
   }
-  if(!navigator.bluetooth){
-    log('Web Bluetooth is unavailable. Use Chrome on Chromebook, turn Bluetooth on in ChromeOS settings, and open this page over HTTPS or localhost.');
-    return;
-  }
-  try{
-    $('connect').disabled=true;
-    $('connect').textContent='Choose hub…';
-    log('Opening Chrome Bluetooth picker…');
-    stage='Opening Bluetooth picker';
-    device=await navigator.bluetooth.requestDevice({
-      // Some ChromeOS / hub firmware combinations do not expose the service
-      // UUID consistently in the advertisement. Let the user choose the hub
-      // by its displayed name, then request access to LEGO's SPIKE service.
-      acceptAllDevices:true,
-      optionalServices:[SERVICE]
-    });
-    if(!device){ throw new Error('No Bluetooth device was selected.'); }
-    log('Selected Bluetooth device: '+(device.name||'(unnamed device)')); 
-    device.addEventListener('gattserverdisconnected',()=>{
-      stopAll(false);
-      rx=null;tx=null;server=null;
-      status('Disconnected');
-      $('deviceName').textContent='—';
-      $('connect').textContent='Connect hub ↗';
-      $('connect').disabled=false;
-      $('disconnect').disabled=true;
-      $('distanceState').textContent='Not connected';
-      log('Bluetooth link disconnected');
-    });
-    $('connect').textContent='Connecting…';
-    stage='Connecting to Firefly';
-    server=await device.gatt.connect();
-    stage='Finding SPIKE service';
-    const service=await server.getPrimaryService(SERVICE);
-    stage='Starting Bluetooth notifications';
-    rx=await service.getCharacteristic(RX);
-    tx=await service.getCharacteristic(TX);
-    await tx.startNotifications();
-    tx.addEventListener('characteristicvaluechanged',e=>{
-      const view=e.target.value;
-      handleHubData(new Uint8Array(view.buffer,view.byteOffset,view.byteLength));
-log('LEGO InfoRequest sent');
-    });
-    rx.writeValueWithoutResponse(
-  new Uint8Array([0x00, 0x00, 0x02])
-).then(() => log('LEGO InfoRequest sent'))
- .catch(err => log('InfoRequest error: ' + err.message));
-log('LEGO InfoRequest sent');
-    $('deviceName').textContent=device.name||'SPIKE Prime Hub';
-    status('BLE connected',true);
-    $('connect').textContent='Connected ✓';
-    $('distanceState').textContent='Connected · awaiting sensor protocol';
-    log('Connected to '+(device.name||'SPIKE Prime Hub')+'; RX/TX characteristics ready');
-    log('Bluetooth connection is established. Motor and sensor commands need a compatible SPIKE protocol implementation.');
-  }catch(e){
-    const msg=e?.message||String(e);
-    log('Connection failed at '+stage+': '+msg);
-    if(e?.name==='NotFoundError') log('No device selected or no device was found. Wake the hub and make its Bluetooth button flash blue, then try again.');
-    if(e?.name==='SecurityError') log('Bluetooth permission blocked. Check Chrome site permissions and use HTTPS.');
-    if(e?.name==='NotSupportedError') log('The selected device does not expose the SPIKE Prime BLE service. Select the LEGO SPIKE Prime hub, not another Bluetooth device.');
-    status('Not connected');
-    $('connect').textContent='Connect hub ↗';
-    $('connect').disabled=false;
-    $('disconnect').disabled=true;
-    rx=null;tx=null;server=null;
-  }
+  rx=await service.getCharacteristic(RX);tx=await service.getCharacteristic(TX);
+  stage='starting notifications';await tx.startNotifications();
+  tx.addEventListener('characteristicvaluechanged',e=>{const v=e.target.value;processHubBytes(new Uint8Array(v.buffer,v.byteOffset,v.byteLength));});
+  $('deviceName').textContent=device.name||'SPIKE Prime Hub';status('BLE connected',true);$('connect').textContent='Connected ✓';$('disconnect').disabled=false;
+  log('Bluetooth link established. Preparing controller installation…');
+  await installController();
+  $('distanceState').textContent='Waiting for Port F sensor';
+  log('Ready! W/S = Port B, A/D = Port D, Space = stop.');
+ }catch(e){
+  controllerReady=false;const msg=e?.message||String(e);log('Setup failed at '+stage+': '+msg);
+  status('Not ready');$('connect').textContent='Connect hub ↗';$('connect').disabled=false;$('disconnect').disabled=!device?.gatt?.connected;
+  if(!device?.gatt?.connected){rx=null;tx=null;server=null;}
+ }
 }
 $('connect').addEventListener('click',connect);
+function speakTypedMessage(){
+ const field=$('messageInput'), value=field.value.trim();
+ if(!value){log('Type a message first.');return;}
+ if(!('speechSynthesis' in window)){log('Speech is not supported in this browser.');return;}
+ window.speechSynthesis.cancel();
+ const utterance=new SpeechSynthesisUtterance(value);
+ utterance.rate=0.95; utterance.pitch=1;
+ utterance.onstart=()=>log('Chromebook speaking: '+value);
+ utterance.onerror=e=>log('Speech error: '+e.error);
+ window.speechSynthesis.speak(utterance);
+ $('lastMessage').textContent=value;
+}
+$('speakButton').addEventListener('click',speakTypedMessage);
+$('messageInput').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();speakTypedMessage();}});
 $('disconnect').addEventListener('click',()=>{
   if(device?.gatt?.connected) device.gatt.disconnect();
   else resetConnection('Disconnected');
 });
+
 </script>
 </body></html>
